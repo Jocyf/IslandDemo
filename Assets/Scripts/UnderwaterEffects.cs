@@ -28,15 +28,15 @@ public partial class UnderwaterEffects : MonoBehaviour
     {
         if(!water)
 	    {
-		    water = FindObjectOfType<Water>();
+		    water = FindAnyObjectByType<Water>(); // AI-REVIEW
 		    if(water) waterLevel = water.transform.position.y;
          
 	    }
-        this.waterLevel = this.water.transform.position.y;
-        this.aColor = RenderSettings.fogColor;
-        this.aDensity = RenderSettings.fogDensity;
+        waterLevel = water.transform.position.y;
+        aColor = RenderSettings.fogColor;
+        aDensity = RenderSettings.fogDensity;
 
-        _volume = FindObjectOfType<PostProcessVolume>();
+        _volume = FindAnyObjectByType<PostProcessVolume>(); // AI-REVIEW
         _volume.profile.TryGetSettings(out bloom);
         _volume.profile.TryGetSettings(out dof);
 	    if( !bloom || !dof)
@@ -44,51 +44,51 @@ public partial class UnderwaterEffects : MonoBehaviour
 		    Debug.LogError("no right Glow/Blur assigned to camera!");
 		    enabled = false;
 	    }
-        if (!this.waterSurface || !this.underwaterSurface)
+        if (!waterSurface || !underwaterSurface)
         {
             Debug.LogError("assign water & underwater surfaces");
-            this.enabled = false;
+            enabled = false;
         }
-        if (this.underwaterSurface != null)
+        if (underwaterSurface != null)
         {
-            this.underwaterSurface.enabled = false; // initially underwater is disabled
+            underwaterSurface.enabled = false; // initially underwater is disabled
         }
     }
 
     public virtual void Update()
     {
-        if ((this.waterLevel < this.transform.position.y) && this.below)
+        if ((waterLevel < transform.position.y) && below)
         {
-            this.GetComponent<AudioSource>().clip = this.aAudio;
-            this.GetComponent<AudioSource>().Play();
-            RenderSettings.fogDensity = this.aDensity;
-            RenderSettings.fogColor = this.aColor;
-            this.below = false;
+            GetComponent<AudioSource>().clip = aAudio;
+            GetComponent<AudioSource>().Play();
+            RenderSettings.fogDensity = aDensity;
+            RenderSettings.fogColor = aColor;
+            below = false;
             bloom.active = false;
             dof.active = false;
-            this.waterSurface.enabled = true;
-            this.underwaterSurface.enabled = false;
+            waterSurface.enabled = true;
+            underwaterSurface.enabled = false;
         }
-        if ((this.waterLevel > this.transform.position.y) && !this.below)
+        if ((waterLevel > transform.position.y) && !below)
         {
-            this.GetComponent<AudioSource>().clip = this.uAudio;
-            this.GetComponent<AudioSource>().Play();
-            RenderSettings.fogDensity = this.uDensity;
-            RenderSettings.fogColor = this.uColor;
-            this.below = true;
+            GetComponent<AudioSource>().clip = uAudio;
+            GetComponent<AudioSource>().Play();
+            RenderSettings.fogDensity = uDensity;
+            RenderSettings.fogColor = uColor;
+            below = true;
             bloom.active = true;
             dof.active = true;
-            this.waterSurface.enabled = false;
-            this.underwaterSurface.enabled = true;
+            waterSurface.enabled = false;
+            underwaterSurface.enabled = true;
         }
     }
 
     public UnderwaterEffects()
     {
-        this.uColor = new Color(1, 1, 1, 1);
-        this.uDensity = 0.05f;
-        this.aColor = new Color(1, 1, 1, 1);
-        this.aDensity = 0.008f;
+        uColor = new Color(1, 1, 1, 1);
+        uDensity = 0.05f;
+        aColor = new Color(1, 1, 1, 1);
+        aDensity = 0.008f;
     }
 
 }

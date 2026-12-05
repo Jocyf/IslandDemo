@@ -9,14 +9,14 @@ public partial class AnimationSpeed : MonoBehaviour
     public Animation _animation;
     public virtual void Start()
     {
-        this._animation.GetComponent(typeof(Animation));
-        this._animation[this.statename].speed = this.speed;
+        _animation.GetComponent(typeof(Animation));
+        _animation[statename].speed = speed;
     }
 
     public AnimationSpeed()
     {
-        this.statename = "defaulto";
-        this.speed = 0.5f;
+        statename = "defaulto";
+        speed = 0.5f;
     }
 
 }

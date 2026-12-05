@@ -120,7 +120,7 @@ public partial class PerformanceTweak : MonoBehaviour
 	{
 		AddMessage( message );
 		UnderwaterEffects underwater;
-		underwater = FindObjectOfType<UnderwaterEffects>();
+		underwater = FindAnyObjectByType<UnderwaterEffects>(); // AI-REVIEW
 		RenderSettings.fogDensity *= factor;
 		if( underwater )
 		{
@@ -333,14 +333,14 @@ public partial class PerformanceTweak : MonoBehaviour
 
 	private void Init()
     {
-        this.messageTime = 10f;
-        this.scrollTime = 0.7f;
+        messageTime = 10f;
+        scrollTime = 0.7f;
 		//this.messages = new List<string>();
 		messages.Clear();
 		//this.times = new List<float>();
 		times.Clear();
-		this.lowFPS = 15f;
-        this.skipChangesTimeout = 1f;
+		lowFPS = 15f;
+        skipChangesTimeout = 1f;
     }
 
 }

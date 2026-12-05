@@ -15,28 +15,28 @@ public partial class FPSWalker : MonoBehaviour
     private bool grounded;
     public virtual void FixedUpdate()
     {
-        if (this.grounded)
+        if (grounded)
         {
-            this.moveDirection = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
-            this.moveDirection = this.transform.TransformDirection(this.moveDirection);
-            this.moveDirection = this.moveDirection * this.speed;
+            moveDirection = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
+            moveDirection = transform.TransformDirection(moveDirection);
+            moveDirection = moveDirection * speed;
             if (Input.GetButton("Jump"))
             {
-                this.moveDirection.y = this.jumpSpeed;
+                moveDirection.y = jumpSpeed;
             }
         }
-        this.moveDirection.y = this.moveDirection.y - (this.gravity * Time.deltaTime);
-        CharacterController controller = (CharacterController) this.GetComponent(typeof(CharacterController));
-        CollisionFlags flags = controller.Move(this.moveDirection * Time.deltaTime);
-        this.grounded = (flags & CollisionFlags.CollidedBelow) != (CollisionFlags) 0;
+        moveDirection.y = moveDirection.y - (gravity * Time.deltaTime);
+        CharacterController controller = (CharacterController) GetComponent(typeof(CharacterController));
+        CollisionFlags flags = controller.Move(moveDirection * Time.deltaTime);
+        grounded = (flags & CollisionFlags.CollidedBelow) != (CollisionFlags) 0;
     }
 
     public FPSWalker()
     {
-        this.speed = 6f;
-        this.jumpSpeed = 8f;
-        this.gravity = 20f;
-        this.moveDirection = Vector3.zero;
+        speed = 6f;
+        jumpSpeed = 8f;
+        gravity = 20f;
+        moveDirection = Vector3.zero;
     }
 
 }

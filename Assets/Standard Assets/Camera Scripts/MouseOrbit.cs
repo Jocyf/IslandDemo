@@ -15,27 +15,27 @@ public partial class MouseOrbit : MonoBehaviour
     private float y;
     public virtual void Start()
     {
-        Vector3 angles = this.transform.eulerAngles;
-        this.x = angles.y;
-        this.y = angles.x;
+        Vector3 angles = transform.eulerAngles;
+        x = angles.y;
+        y = angles.x;
         // Make the rigid body not change rotation
-        if (this.GetComponent<Rigidbody>())
+        if (GetComponent<Rigidbody>())
         {
-            this.GetComponent<Rigidbody>().freezeRotation = true;
+            GetComponent<Rigidbody>().freezeRotation = true;
         }
     }
 
     public virtual void LateUpdate()
     {
-        if (this.target)
+        if (target)
         {
-            this.x = this.x + ((Input.GetAxis("Mouse X") * this.xSpeed) * 0.02f);
-            this.y = this.y - ((Input.GetAxis("Mouse Y") * this.ySpeed) * 0.02f);
-            this.y = MouseOrbit.ClampAngle(this.y, this.yMinLimit, this.yMaxLimit);
-            Quaternion rotation = Quaternion.Euler(this.y, this.x, 0);
-            Vector3 position = (rotation * new Vector3(0f, 0f, -this.distance)) + this.target.position;
-            this.transform.rotation = rotation;
-            this.transform.position = position;
+            x = x + ((Input.GetAxis("Mouse X") * xSpeed) * 0.02f);
+            y = y - ((Input.GetAxis("Mouse Y") * ySpeed) * 0.02f);
+            y = MouseOrbit.ClampAngle(y, yMinLimit, yMaxLimit);
+            Quaternion rotation = Quaternion.Euler(y, x, 0);
+            Vector3 position = (rotation * new Vector3(0f, 0f, -distance)) + target.position;
+            transform.rotation = rotation;
+            transform.position = position;
         }
     }
 
@@ -54,11 +54,11 @@ public partial class MouseOrbit : MonoBehaviour
 
     public MouseOrbit()
     {
-        this.distance = 10f;
-        this.xSpeed = 250f;
-        this.ySpeed = 120f;
-        this.yMinLimit = -20;
-        this.yMaxLimit = 80;
+        distance = 10f;
+        xSpeed = 250f;
+        ySpeed = 120f;
+        yMinLimit = -20;
+        yMaxLimit = 80;
     }
 
 }

@@ -10,18 +10,18 @@ public partial class SmoothLookAt : MonoBehaviour
     public bool smooth;
     public virtual void LateUpdate()
     {
-        if (this.target)
+        if (target)
         {
-            if (this.smooth)
+            if (smooth)
             {
                  // Look at and dampen the rotation
-                Quaternion rotation = Quaternion.LookRotation(this.target.position - this.transform.position);
-                this.transform.rotation = Quaternion.Slerp(this.transform.rotation, rotation, Time.deltaTime * this.damping);
+                Quaternion rotation = Quaternion.LookRotation(target.position - transform.position);
+                transform.rotation = Quaternion.Slerp(transform.rotation, rotation, Time.deltaTime * damping);
             }
             else
             {
                  // Just lookat
-                this.transform.LookAt(this.target);
+                transform.LookAt(target);
             }
         }
     }
@@ -29,16 +29,16 @@ public partial class SmoothLookAt : MonoBehaviour
     public virtual void Start()
     {
         // Make the rigid body not change rotation
-        if (this.GetComponent<Rigidbody>())
+        if (GetComponent<Rigidbody>())
         {
-            this.GetComponent<Rigidbody>().freezeRotation = true;
+            GetComponent<Rigidbody>().freezeRotation = true;
         }
     }
 
     public SmoothLookAt()
     {
-        this.damping = 6f;
-        this.smooth = true;
+        damping = 6f;
+        smooth = true;
     }
 
 }

@@ -17,58 +17,58 @@ public partial class FPFlyer : MonoBehaviour
     private bool grounded;
     public virtual void FixedUpdate()
     {
-        float my = this.moveDirection.y;
-        this.moveDirection = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
-        this.moveDirection = this.transform.TransformDirection(this.moveDirection);
-        if (this.grounded)
+        float my = moveDirection.y;
+        moveDirection = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
+        moveDirection = transform.TransformDirection(moveDirection);
+        if (grounded)
         {
-            this.moveDirection = this.moveDirection * this.speed;
+            moveDirection = moveDirection * speed;
         }
         else
         {
-            this.moveDirection = this.moveDirection * (this.speed + (this.transform.position.y / 5));
-            this.moveDirection.y = my;
+            moveDirection = moveDirection * (speed + (transform.position.y / 5));
+            moveDirection.y = my;
         }
         if (Input.GetButton("Jump"))
         {
-            this.moveDirection.y = this.jumpSpeed;
+            moveDirection.y = jumpSpeed;
         }
-        this.moveDirection.y = this.moveDirection.y - (this.gravity * Time.deltaTime);
-        CharacterController controller = (CharacterController) this.GetComponent(typeof(CharacterController));
-        CollisionFlags flags = controller.Move(this.moveDirection * Time.deltaTime);
-        this.grounded = (flags & CollisionFlags.CollidedBelow) != (CollisionFlags) 0;
+        moveDirection.y = moveDirection.y - (gravity * Time.deltaTime);
+        CharacterController controller = (CharacterController) GetComponent(typeof(CharacterController));
+        CollisionFlags flags = controller.Move(moveDirection * Time.deltaTime);
+        grounded = (flags & CollisionFlags.CollidedBelow) != (CollisionFlags) 0;
     }
 
     private FPSWalker myWalker;
     public float maxHeight;
     public virtual void Start()
     {
-        this.myWalker = (FPSWalker) this.gameObject.GetComponent(typeof(FPSWalker));
+        myWalker = (FPSWalker) gameObject.GetComponent(typeof(FPSWalker));
     }
 
     public virtual void Update()
     {
         if (Input.GetKey("left shift"))
         {
-            this.myWalker.gravity = -20;
+            myWalker.gravity = -20;
         }
         else
         {
-            this.myWalker.gravity = 10;
+            myWalker.gravity = 10;
         }
-        if (this.transform.position.y > this.maxHeight)
+        if (transform.position.y > maxHeight)
         {
-            this.myWalker.gravity = 20;
+            myWalker.gravity = 20;
         }
     }
 
     public FPFlyer()
     {
-        this.speed = 6f;
-        this.jumpSpeed = 8f;
-        this.gravity = 20f;
-        this.moveDirection = Vector3.zero;
-        this.maxHeight = 250;
+        speed = 6f;
+        jumpSpeed = 8f;
+        gravity = 20f;
+        moveDirection = Vector3.zero;
+        maxHeight = 250;
     }
 
 }

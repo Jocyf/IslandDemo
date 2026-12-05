@@ -33,55 +33,55 @@ public partial class WaveAnimation : MonoBehaviour
     public WaveAnimation original;
     public virtual void Start()
     {
-        this.CheckHWSupport();
+        CheckHWSupport();
         object[] waves = new object[0];
-        waves = this.GetComponents(typeof(WaveAnimation));
-        if ((waves.Length == 1) && (this.original == null))
+        waves = GetComponents(typeof(WaveAnimation));
+        if ((waves.Length == 1) && (original == null))
         {
-            this.original = this;
+            original = this;
         }
-        foreach (GameObject s in this.siblings)
+        foreach (GameObject s in siblings)
         {
-            this.AddCopy(s, this.original, false);
+            AddCopy(s, original, false);
         }
-        if (waves.Length < this.GetComponent<Renderer>().materials.Length)
+        if (waves.Length < GetComponent<Renderer>().materials.Length)
         {
-            this.AddCopy(this.gameObject, this.original, true);
+            AddCopy(gameObject, original, true);
         }
-        this.theMaterial = this.GetComponent<Renderer>().materials[this.index];
-        this.color = this.theMaterial.GetColor("_Color");
-        this.fadeColor = this.color;
-        this.fadeColor.a = 0;
-        this.texScale = this.theMaterial.GetTextureScale("_MainTex");
+        theMaterial = GetComponent<Renderer>().materials[index];
+        color = theMaterial.GetColor("_Color");
+        fadeColor = color;
+        fadeColor.a = 0;
+        texScale = theMaterial.GetTextureScale("_MainTex");
     }
 
     private void CheckHWSupport()
     {
-        bool supported = this.GetComponent<Renderer>().sharedMaterial.shader.isSupported;
-        foreach (GameObject s in this.siblings)
+        bool supported = GetComponent<Renderer>().sharedMaterial.shader.isSupported;
+        foreach (GameObject s in siblings)
         {
             s.GetComponent<Renderer>().enabled = supported;
         }
-        this.GetComponent<Renderer>().enabled = supported;
+        GetComponent<Renderer>().enabled = supported;
     }
 
     public virtual void Update()
     {
-        this.CheckHWSupport();
-        this.slideInertia = Mathf.Lerp(this.slideInertia, Mathf.PingPong((Time.time * this.scaleSpeed) + this.offset, 1), this.slideSharpness * Time.deltaTime);
-        this.slide = Mathf.Lerp(this.slide, this.slideInertia, this.slideSharpness * Time.deltaTime);
-        this.theMaterial.SetTextureOffset("_MainTex", new Vector3(this.index * 0.35f, Mathf.Lerp(this.slideMin, this.slideMax, this.slide) * 2, 0));
-        this.theMaterial.SetTextureOffset("_Cutout", new Vector3(this.index * 0.79f, Mathf.Lerp(this.slideMin, this.slideMax, this.slide) / 2, 0));
-        this.fade = Mathf.Lerp(this.fade, (this.slide - this.lastSlide) > 0 ? 0.3f : 0, Time.deltaTime * this /**/.fadeSpeed);
-        this.lastSlide = this.slide;
-        this.theMaterial.SetColor("_Color", Color.Lerp(this.fadeColor, this.color, this.fade));
-        this.scaleInertia = Mathf.Lerp(this.scaleInertia, Mathf.PingPong((Time.time * this.scaleSpeed) + this.offset, 1), this.scaleSharpness * Time.deltaTime);
-        this.scale = Mathf.Lerp(this.scale, this.scaleInertia, this.scaleSharpness * Time.deltaTime);
-        this.theMaterial.SetTextureScale("_MainTex", new Vector3(this.texScale.x, Mathf.Lerp(this.scaleMin, this.scaleMax, this.scale), this.texScale.z));
-        this.basePos = this.basePos + (this.baseScroll * Time.deltaTime);
-        Vector3 inverseScale = new Vector3(1 / this.baseScale.x, 1 / this.baseScale.y, 1 / this.baseScale.z);
-        Matrix4x4 uvMat = Matrix4x4.TRS(this.basePos, Quaternion.Euler(this.baseRotation, 90, 90), inverseScale);
-        this.theMaterial.SetMatrix("_WavesBaseMatrix", uvMat);
+        CheckHWSupport();
+        slideInertia = Mathf.Lerp(slideInertia, Mathf.PingPong((Time.time * scaleSpeed) + offset, 1), slideSharpness * Time.deltaTime);
+        slide = Mathf.Lerp(slide, slideInertia, slideSharpness * Time.deltaTime);
+        theMaterial.SetTextureOffset("_MainTex", new Vector3(index * 0.35f, Mathf.Lerp(slideMin, slideMax, slide) * 2, 0));
+        theMaterial.SetTextureOffset("_Cutout", new Vector3(index * 0.79f, Mathf.Lerp(slideMin, slideMax, slide) / 2, 0));
+        fade = Mathf.Lerp(fade, (slide - lastSlide) > 0 ? 0.3f : 0, Time.deltaTime * fadeSpeed);
+        lastSlide = slide;
+        theMaterial.SetColor("_Color", Color.Lerp(fadeColor, color, fade));
+        scaleInertia = Mathf.Lerp(scaleInertia, Mathf.PingPong((Time.time * scaleSpeed) + offset, 1), scaleSharpness * Time.deltaTime);
+        scale = Mathf.Lerp(scale, scaleInertia, scaleSharpness * Time.deltaTime);
+        theMaterial.SetTextureScale("_MainTex", new Vector3(texScale.x, Mathf.Lerp(scaleMin, scaleMax, scale), texScale.z));
+        basePos = basePos + (baseScroll * Time.deltaTime);
+        Vector3 inverseScale = new Vector3(1 / baseScale.x, 1 / baseScale.y, 1 / baseScale.z);
+        Matrix4x4 uvMat = Matrix4x4.TRS(basePos, Quaternion.Euler(baseRotation, 90, 90), inverseScale);
+        theMaterial.SetMatrix("_WavesBaseMatrix", uvMat);
     }
 
     public virtual void AddCopy(GameObject ob, WaveAnimation original, bool copy)
@@ -90,11 +90,11 @@ public partial class WaveAnimation : MonoBehaviour
         newWave.original = original;
         if (copy)
         {
-            newWave.index = this.index + 1;
+            newWave.index = index + 1;
         }
         else
         {
-            newWave.index = this.index;
+            newWave.index = index;
         }
         newWave.offset = original.offset + (2f / (float) GetComponent<Renderer>().materials.Length);
         newWave.slideMin = original.slideMin;
@@ -115,18 +115,18 @@ public partial class WaveAnimation : MonoBehaviour
 
     public WaveAnimation()
     {
-        this.siblings = new GameObject[0];
-        this.slideMin = -0.1f;
-        this.slideMax = 0.4f;
-        this.slideSpeed = 0.5f;
-        this.slideSharpness = 1f;
-        this.scaleMin = 1f;
-        this.scaleMax = 0.4f;
-        this.scaleSpeed = 0.5f;
-        this.scaleSharpness = 0.5f;
-        this.baseScroll = new Vector3(0.1f, 0, 0.3547f);
-        this.baseScale = new Vector3(10f, 10, 10f);
-        this.fade = 1f;
+        siblings = new GameObject[0];
+        slideMin = -0.1f;
+        slideMax = 0.4f;
+        slideSpeed = 0.5f;
+        slideSharpness = 1f;
+        scaleMin = 1f;
+        scaleMax = 0.4f;
+        scaleSpeed = 0.5f;
+        scaleSharpness = 0.5f;
+        baseScroll = new Vector3(0.1f, 0, 0.3547f);
+        baseScale = new Vector3(10f, 10, 10f);
+        fade = 1f;
     }
 
 }

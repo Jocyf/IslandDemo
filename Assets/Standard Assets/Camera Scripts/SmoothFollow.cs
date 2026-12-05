@@ -33,44 +33,44 @@ public partial class SmoothFollow : MonoBehaviour
     public virtual void LateUpdate()
     {
         // Early out if we don't have a target
-        if (!this.target)
+        if (!target)
         {
             return;
         }
         // Calculate the current rotation angles
-        this.wantedRotationAngle = this.target.eulerAngles.y;
-        this.wantedHeight = this.target.position.y + this.height;
-        this.currentRotationAngle = this.transform.eulerAngles.y;
-        this.currentHeight = this.transform.position.y;
+        wantedRotationAngle = target.eulerAngles.y;
+        wantedHeight = target.position.y + height;
+        currentRotationAngle = transform.eulerAngles.y;
+        currentHeight = transform.position.y;
         // Damp the rotation around the y-axis
-        this.currentRotationAngle = Mathf.LerpAngle(this.currentRotationAngle, this.wantedRotationAngle, this.rotationDamping * Time.deltaTime);
+        currentRotationAngle = Mathf.LerpAngle(currentRotationAngle, wantedRotationAngle, rotationDamping * Time.deltaTime);
         // Damp the height
-        this.currentHeight = Mathf.Lerp(this.currentHeight, this.wantedHeight, this.heightDamping * Time.deltaTime);
+        currentHeight = Mathf.Lerp(currentHeight, wantedHeight, heightDamping * Time.deltaTime);
         // Convert the angle into a rotation
         // The quaternion interface uses radians not degrees so we need to convert from degrees to radians
-        this.currentRotation = Quaternion.Euler(0, this.currentRotationAngle, 0);
+        currentRotation = Quaternion.Euler(0, currentRotationAngle, 0);
         // Set the position of the camera on the x-z plane to:
         // distance meters behind the target
-        this.transform.position = this.target.position;
-        this.transform.position = this.transform.position - ((this.currentRotation * Vector3.forward) * this.distance);
+        transform.position = target.position;
+        transform.position = transform.position - ((currentRotation * Vector3.forward) * distance);
 
         {
             float _17 = // Set the height of the camera
-            this.currentHeight;
-            Vector3 _18 = this.transform.position;
+            currentHeight;
+            Vector3 _18 = transform.position;
             _18.y = _17;
-            this.transform.position = _18;
+            transform.position = _18;
         }
         // Always look at the target
-        this.transform.LookAt(this.target);
+        transform.LookAt(target);
     }
 
     public SmoothFollow()
     {
-        this.distance = 10f;
-        this.height = 5f;
-        this.heightDamping = 2f;
-        this.rotationDamping = 3f;
+        distance = 10f;
+        height = 5f;
+        heightDamping = 2f;
+        rotationDamping = 3f;
     }
 
 }

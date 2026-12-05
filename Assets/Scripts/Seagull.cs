@@ -40,76 +40,76 @@ public partial class Seagull : MonoBehaviour
 
     public virtual void Start()
     {
-        this.randomFreq = 1f / this.randomFreq;
-        this.gameObject.tag = this.transform.parent.gameObject.tag;
-        this.animationComponent = (Animation) this.GetComponentInChildren(typeof(Animation));
-        this.animationComponent.Blend("fly");
-        this.animationComponent["fly"].normalizedTime = Random.value;
-        this.glide = this.animationComponent["glide"];
-        this.origin = this.transform.parent;
-        this.target = (SeagullFlightPath) this.origin.GetComponent(typeof(SeagullFlightPath));
-        this.transform.parent = this.transform.parent.parent; // null; /**/
-        this.transformComponent = this.transform;
+        randomFreq = 1f / randomFreq;
+        gameObject.tag = transform.parent.gameObject.tag;
+        animationComponent = (Animation) GetComponentInChildren(typeof(Animation));
+        animationComponent.Blend("fly");
+        animationComponent["fly"].normalizedTime = Random.value;
+        glide = animationComponent["glide"];
+        origin = transform.parent;
+        target = (SeagullFlightPath) origin.GetComponent(typeof(SeagullFlightPath));
+        transform.parent = transform.parent.parent; // null; /**/
+        transformComponent = transform;
         Component[] tempSeagulls = new Component[0];
-        if (this.transform.parent)
+        if (transform.parent)
         {
-            tempSeagulls = this.transform.parent.GetComponentsInChildren(typeof(Seagull));
+            tempSeagulls = transform.parent.GetComponentsInChildren(typeof(Seagull));
         }
-        this.objects = new Transform[tempSeagulls.Length];
-        this.otherSeagulls = new Seagull[tempSeagulls.Length];
+        objects = new Transform[tempSeagulls.Length];
+        otherSeagulls = new Seagull[tempSeagulls.Length];
         int i = 0;
         while (i < tempSeagulls.Length)
         {
-            this.objects[i] = tempSeagulls[i].transform;
-            this.otherSeagulls[i] = (Seagull) tempSeagulls[i];
+            objects[i] = tempSeagulls[i].transform;
+            otherSeagulls[i] = (Seagull) tempSeagulls[i];
             i++;
         }
-        this.StartCoroutine(this.UpdateRandom());
+        StartCoroutine(UpdateRandom());
     }
 
     public virtual IEnumerator UpdateRandom()
     {
         while (true)
         {
-            this.randomPush = Random.insideUnitSphere * this.randomForce;
-            yield return new WaitForSeconds(this.randomFreq + Random.Range(-this.randomFreq / 2, this.randomFreq / 2));
+            randomPush = Random.insideUnitSphere * randomForce;
+            yield return new WaitForSeconds(randomFreq + Random.Range(-randomFreq / 2, randomFreq / 2));
         }
     }
 
     public virtual void Update()
     {
-        float speed = this.velocity.magnitude;
+        float speed = velocity.magnitude;
         Vector3 avoidPush = Vector3.zero;
         Vector3 avgPoint = Vector3.zero;
         int count = 0;
         float f = 0f;
-        Vector3 myPosition = this.transformComponent.position;
+        Vector3 myPosition = transformComponent.position;
         int i = 0;
         Vector3 forceV = Vector3.zero;
         float d = 0f;
-        while (i < this.objects.Length)
+        while (i < objects.Length)
         {
-            Transform o = this.objects[i];
-            if (o != this.transformComponent)
+            Transform o = objects[i];
+            if (o != transformComponent)
             {
                 Vector3 otherPosition = o.position;
                 avgPoint = avgPoint + otherPosition;
                 count++;
                 forceV = myPosition - otherPosition;
                 d = forceV.magnitude;
-                if (d < this.followRadius)
+                if (d < followRadius)
                 {
-                    if (d < this.avoidanceRadius)
+                    if (d < avoidanceRadius)
                     {
-                        f = 1f - (d / this.avoidanceRadius);
+                        f = 1f - (d / avoidanceRadius);
                         if (d > 0)
                         {
-                            avoidPush = avoidPush + (((forceV / d) * f) * this.avoidanceForce);
+                            avoidPush = avoidPush + (((forceV / d) * f) * avoidanceForce);
                         }
                     }
-                    f = d / this.followRadius;
-                    Seagull otherSealgull = this.otherSeagulls[i];
-                    avoidPush = avoidPush + ((otherSealgull.normalizedVelocity * f) * this.followVelocity);
+                    f = d / followRadius;
+                    Seagull otherSealgull = otherSeagulls[i];
+                    avoidPush = avoidPush + ((otherSealgull.normalizedVelocity * f) * followVelocity);
                 }
             }
             i++;
@@ -125,71 +125,71 @@ public partial class Seagull : MonoBehaviour
         {
             toAvg = Vector3.zero;
         }
-        forceV = (this.origin.position + this.target.offset) - myPosition;
+        forceV = (origin.position + target.offset) - myPosition;
         d = forceV.magnitude;
-        f = d / this.toOriginRange;
+        f = d / toOriginRange;
         if (d > 0)
         {
-            this.originPush = ((forceV / d) * f) * this.toOriginForce;
+            originPush = ((forceV / d) * f) * toOriginForce;
         }
-        if ((speed < this.minSpeed) && (speed > 0))
+        if ((speed < minSpeed) && (speed > 0))
         {
-            this.velocity = (this.velocity / speed) * this.minSpeed;
+            velocity = (velocity / speed) * minSpeed;
         }
         
-        Vector3 wantedVel = this.velocity;
-        wantedVel = wantedVel - ((wantedVel * this.damping) * Time.deltaTime);
-        wantedVel = wantedVel + (this.randomPush * Time.deltaTime);
-        wantedVel = wantedVel + (this.originPush * Time.deltaTime);
+        Vector3 wantedVel = velocity;
+        wantedVel = wantedVel - ((wantedVel * damping) * Time.deltaTime);
+        wantedVel = wantedVel + (randomPush * Time.deltaTime);
+        wantedVel = wantedVel + (originPush * Time.deltaTime);
         wantedVel = wantedVel + (avoidPush * Time.deltaTime);
-        wantedVel = wantedVel + ((toAvg.normalized * this.gravity) * Time.deltaTime);
-        Vector3 diff = this.transformComponent.InverseTransformDirection(wantedVel - this.velocity).normalized;
-        this.bank = Mathf.Lerp(this.bank, diff.x, Time.deltaTime * 0.8f);
-        this.velocity = Vector3.RotateTowards(this.velocity, wantedVel, this.turnSpeed * Time.deltaTime, 100f);
-        this.transformComponent.rotation = Quaternion.LookRotation(this.velocity);
-        this.transformComponent.Rotate(0, 0, -this.bank * this.bankTurn);
+        wantedVel = wantedVel + ((toAvg.normalized * gravity) * Time.deltaTime);
+        Vector3 diff = transformComponent.InverseTransformDirection(wantedVel - velocity).normalized;
+        bank = Mathf.Lerp(bank, diff.x, Time.deltaTime * 0.8f);
+        velocity = Vector3.RotateTowards(velocity, wantedVel, turnSpeed * Time.deltaTime, 100f);
+        transformComponent.rotation = Quaternion.LookRotation(velocity);
+        transformComponent.Rotate(0, 0, -bank * bankTurn);
         // Raycast
         float distance = speed * Time.deltaTime;
-        if ((this.raycast && (distance > 0f)) && Physics.Raycast(myPosition, this.velocity, out this.hit, distance))
+        if ((raycast && (distance > 0f)) && Physics.Raycast(myPosition, velocity, out hit, distance))
         {
-            this.velocity = Vector3.Reflect(this.velocity, this.hit.normal) * this.bounce;
+            velocity = Vector3.Reflect(velocity, hit.normal) * bounce;
         }
         else
         {
-            this.transformComponent.Translate(this.velocity * Time.deltaTime, Space.World);
+            transformComponent.Translate(velocity * Time.deltaTime, Space.World);
         }
         // Animation Controls
         if (speed > 0)
         {
-            float up = (this.velocity / speed).y;
-            if (this.gliding && (up > 0))
+            float up = (velocity / speed).y;
+            if (gliding && (up > 0))
             {
-                this.gliding = false;
-                this.animationComponent.Blend("glide", 0f, 0.2f);
-                this.animationComponent.Blend("fly", 1f, 0.2f);
+                gliding = false;
+                animationComponent.Blend("glide", 0f, 0.2f);
+                animationComponent.Blend("fly", 1f, 0.2f);
             }
-            if (!this.gliding && (up < -0.2f))
+            if (!gliding && (up < -0.2f))
             {
-                this.gliding = true;
-                this.animationComponent.Blend("glide", 1f, 0.2f);
-                this.animationComponent.Blend("fly", 0f, 0.2f);
-                this.glide.speed = 0;
+                gliding = true;
+                animationComponent.Blend("glide", 1f, 0.2f);
+                animationComponent.Blend("fly", 0f, 0.2f);
+                glide.speed = 0;
             }
         }
         // Sounds
-        if (SeagullSoundHeat.heat < Mathf.Pow(Random.value, (1 / this.soundFrequency) / Time.deltaTime))
+        if (SeagullSoundHeat.heat < Mathf.Pow(Random.value, (1 / soundFrequency) / Time.deltaTime))
         {
-            AudioSource.PlayClipAtPoint(this.sounds[Random.Range(0, this.sounds.Length)], myPosition, 0.9f);
-            SeagullSoundHeat.heat = SeagullSoundHeat.heat + ((1 / this.soundFrequency) / 10);
+            AudioSource.PlayClipAtPoint(sounds[Random.Range(0, sounds.Length)], myPosition, 0.9f);
+            SeagullSoundHeat.heat = SeagullSoundHeat.heat + ((1 / soundFrequency) / 10);
         }
-        this.normalizedVelocity = this.velocity.normalized;
+        normalizedVelocity = velocity.normalized;
     }
 
     public Seagull()
     {
-        this.sounds = new AudioClip[0];
-        this.soundFrequency = 1f;
-        this.bounce = 0.8f;
+        sounds = new AudioClip[0];
+        soundFrequency = 1f;
+        bounce = 0.8f;
     }
 
 }

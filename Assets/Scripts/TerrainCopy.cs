@@ -57,8 +57,7 @@ public class TerrainCopy : MonoBehaviour
             clonedPrototype.maxHeight = sourceTerrain.terrainData.detailPrototypes[dp].maxHeight;
             // noiseSpread
             clonedPrototype.noiseSpread = sourceTerrain.terrainData.detailPrototypes[dp].noiseSpread;
-            // bendFactor
-            clonedPrototype.bendFactor = sourceTerrain.terrainData.detailPrototypes[dp].bendFactor;
+            // removed DetailPrototype.bendFactor copy (obsolete, has no effect)
             // healthyColor
             clonedPrototype.healthyColor = sourceTerrain.terrainData.detailPrototypes[dp].healthyColor;
             // dryColor
@@ -123,23 +122,9 @@ public class TerrainCopy : MonoBehaviour
         // workData.alphamapHeight = sourceTerrain.terrainData.alphamapHeight;
         // Base Map Resolution
         workData.baseMapResolution = sourceTerrain.terrainData.baseMapResolution;
-        // Splat Prototypes = SplatPrototype[]
-        SplatPrototype[] workSplatPrototypes = new SplatPrototype[sourceTerrain.terrainData.splatPrototypes.Length];
-
-        for (int sp = 0; sp < workSplatPrototypes.Length; sp++)
-        {
-            SplatPrototype clonedSplatPrototype = new SplatPrototype();
-            // texture
-            clonedSplatPrototype.texture = sourceTerrain.terrainData.splatPrototypes[sp].texture;
-            // tileSize
-            clonedSplatPrototype.tileSize = sourceTerrain.terrainData.splatPrototypes[sp].tileSize;
-            // tileOffset
-            clonedSplatPrototype.tileOffset = sourceTerrain.terrainData.splatPrototypes[sp].tileOffset;
-
-            workSplatPrototypes[sp] = clonedSplatPrototype;
-        }
-
-        workData.splatPrototypes = workSplatPrototypes;
+        //Replace obsolete SplatPrototype API with TerrainLayer
+        // Terrain Layers = TerrainLayer[] (assets, shared with the source terrain)
+        workData.terrainLayers = sourceTerrain.terrainData.terrainLayers;
 
         // TODO: Figure out how to copy the resolutionPerPatch - currently hard coded to 16
         workData.SetDetailResolution(sourceTerrain.terrainData.detailResolution, 16);

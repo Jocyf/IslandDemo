@@ -8,21 +8,21 @@ public partial class TimedObjectDestructor : MonoBehaviour
     public bool detachChildren;
     public virtual void Awake()
     {
-        this.Invoke("DestroyNow", this.timeOut);
+        Invoke("DestroyNow", timeOut);
     }
 
     public virtual void DestroyNow()
     {
-        if (this.detachChildren)
+        if (detachChildren)
         {
-            this.transform.DetachChildren();
+            transform.DetachChildren();
         }
-        Destroy(this.gameObject);
+        Destroy(gameObject);
     }
 
     public TimedObjectDestructor()
     {
-        this.timeOut = 1f;
+        timeOut = 1f;
     }
 
 }
