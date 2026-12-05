@@ -1,75 +1,206 @@
 fileFormatVersion: 2
 guid: 2f13b853068f74a5fa4a017078563fcb
 ModelImporter:
-  serializedVersion: 16
-  fileIDToRecycleName:
-    100000: group2
-    100002: curve3
-    100004: group1
-    100006: pPlane1
-    100008: curve2
-    100010: offsetNurbsCurve1
-    100012: curve4
-    100014: mainIslandFoam
-    100016: curve5
-    100018: offsetNurbsCurve2
-    100020: curve6
-    100022: noMansLandFoam
-    100024: curve7
-    100026: offsetNurbsCurve3
-    100028: curve8
-    100030: secondaryIslandFoam
-    100032: polySurface5
-    100034: //RootNode
-    400000: group2
-    400002: curve3
-    400004: group1
-    400006: pPlane1
-    400008: curve2
-    400010: offsetNurbsCurve1
-    400012: curve4
-    400014: mainIslandFoam
-    400016: curve5
-    400018: offsetNurbsCurve2
-    400020: curve6
-    400022: noMansLandFoam
-    400024: curve7
-    400026: offsetNurbsCurve3
-    400028: curve8
-    400030: secondaryIslandFoam
-    400032: polySurface5
-    400034: //RootNode
-    2300000: pPlane1
-    2300002: mainIslandFoam
-    2300004: noMansLandFoam
-    2300006: secondaryIslandFoam
-    2300008: polySurface5
-    3300000: pPlane1
-    3300002: mainIslandFoam
-    3300004: noMansLandFoam
-    3300006: secondaryIslandFoam
-    3300008: polySurface5
-    4300000: pPlane1
-    4300002: mainIslandFoam
-    4300004: noMansLandFoam
-    4300006: secondaryIslandFoam
-    4300008: polySurface5
-    11100000: //RootNode
+  serializedVersion: 24600
+  internalIDToNameTable:
+  - first:
+      1: 100000
+    second: group2
+  - first:
+      1: 100002
+    second: curve3
+  - first:
+      1: 100004
+    second: group1
+  - first:
+      1: 100006
+    second: pPlane1
+  - first:
+      1: 100008
+    second: curve2
+  - first:
+      1: 100010
+    second: offsetNurbsCurve1
+  - first:
+      1: 100012
+    second: curve4
+  - first:
+      1: 100014
+    second: mainIslandFoam
+  - first:
+      1: 100016
+    second: curve5
+  - first:
+      1: 100018
+    second: offsetNurbsCurve2
+  - first:
+      1: 100020
+    second: curve6
+  - first:
+      1: 100022
+    second: noMansLandFoam
+  - first:
+      1: 100024
+    second: curve7
+  - first:
+      1: 100026
+    second: offsetNurbsCurve3
+  - first:
+      1: 100028
+    second: curve8
+  - first:
+      1: 100030
+    second: secondaryIslandFoam
+  - first:
+      1: 100032
+    second: polySurface5
+  - first:
+      1: 100034
+    second: //RootNode
+  - first:
+      4: 400000
+    second: group2
+  - first:
+      4: 400002
+    second: curve3
+  - first:
+      4: 400004
+    second: group1
+  - first:
+      4: 400006
+    second: pPlane1
+  - first:
+      4: 400008
+    second: curve2
+  - first:
+      4: 400010
+    second: offsetNurbsCurve1
+  - first:
+      4: 400012
+    second: curve4
+  - first:
+      4: 400014
+    second: mainIslandFoam
+  - first:
+      4: 400016
+    second: curve5
+  - first:
+      4: 400018
+    second: offsetNurbsCurve2
+  - first:
+      4: 400020
+    second: curve6
+  - first:
+      4: 400022
+    second: noMansLandFoam
+  - first:
+      4: 400024
+    second: curve7
+  - first:
+      4: 400026
+    second: offsetNurbsCurve3
+  - first:
+      4: 400028
+    second: curve8
+  - first:
+      4: 400030
+    second: secondaryIslandFoam
+  - first:
+      4: 400032
+    second: polySurface5
+  - first:
+      4: 400034
+    second: //RootNode
+  - first:
+      23: 2300000
+    second: pPlane1
+  - first:
+      23: 2300002
+    second: mainIslandFoam
+  - first:
+      23: 2300004
+    second: noMansLandFoam
+  - first:
+      23: 2300006
+    second: secondaryIslandFoam
+  - first:
+      23: 2300008
+    second: polySurface5
+  - first:
+      33: 3300000
+    second: pPlane1
+  - first:
+      33: 3300002
+    second: mainIslandFoam
+  - first:
+      33: 3300004
+    second: noMansLandFoam
+  - first:
+      33: 3300006
+    second: secondaryIslandFoam
+  - first:
+      33: 3300008
+    second: polySurface5
+  - first:
+      43: 4300000
+    second: pPlane1
+  - first:
+      43: 4300002
+    second: mainIslandFoam
+  - first:
+      43: 4300004
+    second: noMansLandFoam
+  - first:
+      43: 4300006
+    second: secondaryIslandFoam
+  - first:
+      43: 4300008
+    second: polySurface5
+  - first:
+      111: 11100000
+    second: //RootNode
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: foamMaterial
+    second: {fileID: 2100000, guid: 2a7134da53532ce4489287b77aa71b8a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lambert1
+    second: {fileID: 2100000, guid: 2724d4d1cc24168458adaee7ac478e5e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lambert2
+    second: {fileID: 2100000, guid: f27fe157e3ae8694ba704787e406ac62, type: 2}
   materials:
-    importMaterials: 1
+    materialImportMode: 1
     materialName: 3
     materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 1
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
+    resampleCurves: 1
     optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
     motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
     animationCompression: 1
-    animationRotationError: .5
-    animationPositionError: .5
-    animationScaleError: .5
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
     animationWrapMode: 0
     extraExposedTransformPaths: []
+    extraUserProperties: []
     clipAnimations: []
     isReadable: 1
   meshes:
@@ -77,35 +208,80 @@ ModelImporter:
     globalScale: 1
     meshCompression: 0
     addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 0
+    importVisibility: 0
     importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 0
+    fileIdsGeneration: 1
     swapUVChannels: 0
     generateSecondaryUV: 0
     useFileUnits: 1
-    optimizeMeshForGPU: 1
+    keepQuads: 0
     weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 1
     secondaryUVAngleDistortion: 8
     secondaryUVAreaDistortion: 15.000001
     secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 0
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
     secondaryUVPackMargin: 4
+    useFileScale: 0
+    strictVertexDataChecks: 0
   tangentSpace:
     normalSmoothAngle: 60
-    splitTangentsAcrossUV: 1
     normalImportMode: 0
-    tangentImportMode: 1
+    tangentImportMode: 4
+    normalCalculationMode: 0
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 1
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 1
+  referencedClips: []
   importAnimation: 1
-  copyAvatar: 0
   humanDescription:
+    serializedVersion: 3
     human: []
     skeleton: []
-    armTwist: .5
-    foreArmTwist: .5
-    upperLegTwist: .5
-    legTwist: .5
-    armStretch: .0500000007
-    legStretch: .0500000007
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
     feetSpacing: 0
+    globalScale: 1
     rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 0
   lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
   animationType: 1
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 0
+  importBlendShapeDeformPercent: 0
+  remapMaterialsIfMaterialImportModeIsNone: 1
   additionalBone: 0
   userData: 
+  assetBundleName: 
+  assetBundleVariant: 
