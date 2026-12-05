@@ -57,10 +57,10 @@ public partial class DragRigidbody : MonoBehaviour
 
     public virtual IEnumerator DragObject(float distance)
     {
-        float oldDrag = this.springJoint.connectedBody.drag;
-        float oldAngularDrag = this.springJoint.connectedBody.angularDrag;
-        this.springJoint.connectedBody.drag = this.drag;
-        this.springJoint.connectedBody.angularDrag = this.angularDrag;
+        float oldDrag = this.springJoint.connectedBody.linearDamping;
+        float oldAngularDrag = this.springJoint.connectedBody.angularDamping;
+        this.springJoint.connectedBody.linearDamping = this.drag;
+        this.springJoint.connectedBody.angularDamping = this.angularDrag;
         Camera mainCamera = this.FindCamera();
         while (Input.GetMouseButton(0))
         {
@@ -70,8 +70,8 @@ public partial class DragRigidbody : MonoBehaviour
         }
         if (this.springJoint.connectedBody)
         {
-            this.springJoint.connectedBody.drag = oldDrag;
-            this.springJoint.connectedBody.angularDrag = oldAngularDrag;
+            this.springJoint.connectedBody.linearDamping = oldDrag;
+            this.springJoint.connectedBody.angularDamping = oldAngularDrag;
             this.springJoint.connectedBody = null;
         }
     }

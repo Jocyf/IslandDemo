@@ -30,32 +30,47 @@ namespace UnityStandardAssets.Water
         private WaterMode m_HardwareWaterSupport = WaterMode.Refractive;
         private int m_OldReflectionTextureSize;
         private int m_OldRefractionTextureSize;
+        private Renderer m_Renderer;
+        private readonly Plane[] m_FrustumPlanes = new Plane[6];
         private static bool s_InsideWater;
 
 
-        // This is called when it's known that the object will be rendered by some
-        // camera. We render reflections / refractions and do other updates here.
+        void OnEnable()
+        {
+            m_Renderer = GetComponent<Renderer>();
+            Camera.onPreCull += RenderWater;
+        }
+
+
+        // Called before each camera culls the scene, so it is safe to render
+        // the reflection / refraction cameras from here.
         // Because the script executes in edit mode, reflections for the scene view
         // camera will just work!
-        public void OnWillRenderObject()
+        private void RenderWater(Camera cam)
         {
-            if (!enabled || !GetComponent<Renderer>() || !GetComponent<Renderer>().sharedMaterial ||
-                !GetComponent<Renderer>().enabled)
-            {
-                return;
-            }
-
-            Camera cam = Camera.current;
-            if (!cam)
-            {
-                return;
-            }
-
             // Safeguard from recursive water reflections.
-            if (s_InsideWater)
+            if (s_InsideWater || !cam || cam.cameraType == CameraType.Preview)
             {
                 return;
             }
+
+            if (!m_Renderer || !m_Renderer.enabled || !m_Renderer.sharedMaterial)
+            {
+                return;
+            }
+
+            // Skip cameras that don't render the water layer or can't see the water.
+            if ((cam.cullingMask & (1 << gameObject.layer)) == 0)
+            {
+                return;
+            }
+
+            GeometryUtility.CalculateFrustumPlanes(cam, m_FrustumPlanes);
+            if (!GeometryUtility.TestPlanesAABB(m_FrustumPlanes, m_Renderer.bounds))
+            {
+                return;
+            }
+
             s_InsideWater = true;
 
             // Actual water rendering mode depends on both the current setting AND
@@ -99,10 +114,10 @@ namespace UnityStandardAssets.Water
                 Vector4 clipPlane = CameraSpacePlane(reflectionCamera, pos, normal, 1.0f);
                 reflectionCamera.projectionMatrix = cam.CalculateObliqueMatrix(clipPlane);
 
-				// Set custom culling matrix from the current camera
-				reflectionCamera.cullingMatrix = cam.projectionMatrix * cam.worldToCameraMatrix;
+                // Set custom culling matrix from the current camera
+                reflectionCamera.cullingMatrix = cam.projectionMatrix * cam.worldToCameraMatrix;
 
-				reflectionCamera.cullingMask = ~(1 << 4) & reflectLayers.value; // never render water layer
+                reflectionCamera.cullingMask = ~(1 << 4) & reflectLayers.value; // never render water layer
                 reflectionCamera.targetTexture = m_ReflectionTexture;
                 bool oldCulling = GL.invertCulling;
                 GL.invertCulling = !oldCulling;
@@ -112,7 +127,7 @@ namespace UnityStandardAssets.Water
                 reflectionCamera.Render();
                 reflectionCamera.transform.position = oldpos;
                 GL.invertCulling = oldCulling;
-                GetComponent<Renderer>().sharedMaterial.SetTexture("_ReflectionTex", m_ReflectionTexture);
+                m_Renderer.sharedMaterial.SetTexture("_ReflectionTex", m_ReflectionTexture);
             }
 
             // Render refraction
@@ -125,15 +140,15 @@ namespace UnityStandardAssets.Water
                 Vector4 clipPlane = CameraSpacePlane(refractionCamera, pos, normal, -1.0f);
                 refractionCamera.projectionMatrix = cam.CalculateObliqueMatrix(clipPlane);
 
-				// Set custom culling matrix from the current camera
-				refractionCamera.cullingMatrix = cam.projectionMatrix * cam.worldToCameraMatrix;
+                // Set custom culling matrix from the current camera
+                refractionCamera.cullingMatrix = cam.projectionMatrix * cam.worldToCameraMatrix;
 
-				refractionCamera.cullingMask = ~(1 << 4) & refractLayers.value; // never render water layer
+                refractionCamera.cullingMask = ~(1 << 4) & refractLayers.value; // never render water layer
                 refractionCamera.targetTexture = m_RefractionTexture;
                 refractionCamera.transform.position = cam.transform.position;
                 refractionCamera.transform.rotation = cam.transform.rotation;
                 refractionCamera.Render();
-                GetComponent<Renderer>().sharedMaterial.SetTexture("_RefractionTex", m_RefractionTexture);
+                m_Renderer.sharedMaterial.SetTexture("_RefractionTex", m_RefractionTexture);
             }
 
             // Restore pixel light count
@@ -169,6 +184,8 @@ namespace UnityStandardAssets.Water
         // Cleanup all the objects we possibly have created
         void OnDisable()
         {
+            Camera.onPreCull -= RenderWater;
+
             if (m_ReflectionTexture)
             {
                 DestroyImmediate(m_ReflectionTexture);
@@ -181,12 +198,18 @@ namespace UnityStandardAssets.Water
             }
             foreach (var kvp in m_ReflectionCameras)
             {
-                DestroyImmediate((kvp.Value).gameObject);
+                if (kvp.Value)
+                {
+                    DestroyImmediate(kvp.Value.gameObject);
+                }
             }
             m_ReflectionCameras.Clear();
             foreach (var kvp in m_RefractionCameras)
             {
-                DestroyImmediate((kvp.Value).gameObject);
+                if (kvp.Value)
+                {
+                    DestroyImmediate(kvp.Value.gameObject);
+                }
             }
             m_RefractionCameras.Clear();
         }
@@ -196,11 +219,11 @@ namespace UnityStandardAssets.Water
         // old cards to make water texture scroll.
         void Update()
         {
-            if (!GetComponent<Renderer>())
+            if (!m_Renderer)
             {
                 return;
             }
-            Material mat = GetComponent<Renderer>().sharedMaterial;
+            Material mat = m_Renderer.sharedMaterial;
             if (!mat)
             {
                 return;
@@ -276,7 +299,7 @@ namespace UnityStandardAssets.Water
                         DestroyImmediate(m_ReflectionTexture);
                     }
                     m_ReflectionTexture = new RenderTexture(textureSize, textureSize, 16);
-                    m_ReflectionTexture.name = "__WaterReflection" + GetInstanceID();
+                    m_ReflectionTexture.name = "__WaterReflection" + GetEntityId();
                     m_ReflectionTexture.isPowerOfTwo = true;
                     m_ReflectionTexture.hideFlags = HideFlags.DontSave;
                     m_OldReflectionTextureSize = textureSize;
@@ -286,7 +309,7 @@ namespace UnityStandardAssets.Water
                 m_ReflectionCameras.TryGetValue(currentCamera, out reflectionCamera);
                 if (!reflectionCamera) // catch both not-in-dictionary and in-dictionary-but-deleted-GO
                 {
-                    GameObject go = new GameObject("Water Refl Camera id" + GetInstanceID() + " for " + currentCamera.GetInstanceID(), typeof(Camera), typeof(Skybox));
+                    GameObject go = new GameObject("Water Refl Camera id" + GetEntityId() + " for " + currentCamera.GetEntityId(), typeof(Camera), typeof(Skybox));
                     reflectionCamera = go.GetComponent<Camera>();
                     reflectionCamera.enabled = false;
                     reflectionCamera.transform.position = transform.position;
@@ -307,7 +330,7 @@ namespace UnityStandardAssets.Water
                         DestroyImmediate(m_RefractionTexture);
                     }
                     m_RefractionTexture = new RenderTexture(textureSize, textureSize, 16);
-                    m_RefractionTexture.name = "__WaterRefraction" + GetInstanceID();
+                    m_RefractionTexture.name = "__WaterRefraction" + GetEntityId();
                     m_RefractionTexture.isPowerOfTwo = true;
                     m_RefractionTexture.hideFlags = HideFlags.DontSave;
                     m_OldRefractionTextureSize = textureSize;
@@ -318,7 +341,7 @@ namespace UnityStandardAssets.Water
                 if (!refractionCamera) // catch both not-in-dictionary and in-dictionary-but-deleted-GO
                 {
                     GameObject go =
-                        new GameObject("Water Refr Camera id" + GetInstanceID() + " for " + currentCamera.GetInstanceID(),
+                        new GameObject("Water Refr Camera id" + GetEntityId() + " for " + currentCamera.GetEntityId(),
                             typeof(Camera), typeof(Skybox));
                     refractionCamera = go.GetComponent<Camera>();
                     refractionCamera.enabled = false;
