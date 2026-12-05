@@ -1,11 +1,8 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
-using System;
 using UnityStandardAssets.Water;
 
-[System.Serializable]
-public partial class PerformanceTweak : MonoBehaviour
+public class PerformanceTweak : MonoBehaviour
 {
     public FPSCounter fpsCounter;
 	public Water water;
@@ -23,13 +20,11 @@ public partial class PerformanceTweak : MonoBehaviour
 	[SerializeField]
 	private List<float> times = new List<float>();
     private float lastTime;
-    private bool doneNotes;
     private float origDetailDist;
     private float origSplatDist;
     private float origTreeDist;
     private int origMaxLOD;
-    private bool softVegetationOff;
-    private bool splatmapsOff;
+    // removed doneNotes, softVegetationOff and splatmapsOff (only used by the removed GPU detection)
     private float lowFPS;
     private float skipChangesTimeout;
     private int nextTerrainChange;
@@ -54,80 +49,12 @@ public partial class PerformanceTweak : MonoBehaviour
 	private void Update ()
 	{
 		if (!fpsCounter || !water || !terrain) { return; }	// Security Sentence
-		
-		if( !doneNotes && !Application.isEditor )
-		{
-			var hwWater = water.FindHardwareWaterSupport();
-			if( hwWater == Water.WaterMode.Simple )
-			{
-				AddMessage( "Note: water reflections not supported on this computer" );
-				// in this case it also happens that terrain splat maps are not supported :)
-				AddMessage( "Note: high detail terrain textures not supported on this computer" );
-				splatmapsOff = true;
-			}
-			if( hwWater == Water.WaterMode.Reflective )
-				AddMessage( "Note: water refractions not supported on this computer" );
-			
-			var gfxCard = SystemInfo.graphicsDeviceName.ToLower();
-			var gfxVendor = SystemInfo.graphicsDeviceVendor.ToLower();
-			if( gfxVendor.Contains("intel") )
-			{
-				// on pre-GMA950, increase fog and reduce far plane by 4x :)
-				if( hwWater == Water.WaterMode.Simple )
-				{
-					ReduceDrawDistance( 4.0f, "Note: reducing draw distance (old Intel video card detected)" );
-				}
-			
-				softVegetationOff = true;
-				QualitySettings.softVegetation = false;
-				AddMessage( "Note: turning off soft vegetation (Intel video card detected)" );
-			}
-			else if( gfxVendor == "sis" )
-			{
-				softVegetationOff = true;
-				QualitySettings.softVegetation = false;
-				AddMessage( "Note: turning off soft vegetation (SIS video card detected)" );
-			}
-			else if( gfxCard.Contains("geforce") && (
-				gfxCard.Contains("5200") || gfxCard.Contains("5500") || gfxCard.Contains("6100") || hwWater == Water.WaterMode.Simple) )
-			{
-				// on slow/old geforce cards, increase fog and reduce far plane by 2x
-				ReduceDrawDistance( 2.0f, "Note: reducing draw distance (slow GeForce card detected)" );
-			
-				softVegetationOff = true;
-				QualitySettings.softVegetation = false;
-				AddMessage( "Note: turning off soft vegetation (slow GeForce card detected)" );
-			}
-			else
-			{
-				// on other old cards, increase fog and reduce far plane by 2x
-				if( hwWater == Water.WaterMode.Simple )
-				{
-					ReduceDrawDistance( 2.0f, "Note: reducing draw distance (old video card detected)" );
-				}
-			}
-		
-			skipChangesTimeout = 0.0f;
-			doneNotes = true;
-		}
-	
-		DoTweaks();
-	
-		UpdateMessages();
-	}
 
-	private void ReduceDrawDistance( float factor, string message)
-	{
-		AddMessage( message );
-		UnderwaterEffects underwater;
-		underwater = FindAnyObjectByType<UnderwaterEffects>(); // AI-REVIEW
-		RenderSettings.fogDensity *= factor;
-		if( underwater )
-		{
-			underwater.uDensity *= factor;
-			underwater.aDensity *= factor;
-		}
-		Camera.main.farClipPlane /= factor;
+		// removed the startup GPU detection (GeForce 5200/6100, pre-GMA950 Intel, SiS) and ReduceDrawDistance
+
+		DoTweaks();
+
+		UpdateMessages();
 	}
 
 	private void OnDisable()
@@ -183,7 +110,18 @@ public partial class PerformanceTweak : MonoBehaviour
 				if (hwWater == Water.WaterMode.Refractive && curWater == Water.WaterMode.Refractive)    /**/
 				{
 					water.waterMode = Water.WaterMode.Reflective;
-					AddMessage("Framerate high, turning water refractions on");
+					AddMessage("Framerate ok, turning water refractions off"); // AI-REVIEW
+					return;
+				}
+			}
+			// REVIEW-BEGIN: check the very low frame rate first; it was unreachable after the fps < 25 branch
+			else if (fps < 10.0)
+			{
+				// frame rate very low, turn water to simple
+				if (curWater > Water.WaterMode.Simple)
+				{
+					water.waterMode = Water.WaterMode.Simple;
+					AddMessage("Framerate very low, turning water reflections off");
 					return;
 				}
 			}
@@ -197,16 +135,7 @@ public partial class PerformanceTweak : MonoBehaviour
 					return;
 				}
 			}
-			else if (fps < 10.0)
-			{
-				// frame rate very low, turn water to simple
-				if (curWater > Water.WaterMode.Simple)
-				{
-					water.waterMode = Water.WaterMode.Simple;
-					AddMessage("Framerate very low, turning water reflections off");
-					return;
-				}
-			}
+			// REVIEW-END
 		}
 
 		// terrain tweaks
@@ -222,12 +151,11 @@ public partial class PerformanceTweak : MonoBehaviour
 				if (nextTerrainChange == 0 && terrain.detailObjectDistance < origDetailDist)
 				{
 					terrain.detailObjectDistance *= 2.0f;
-					if (!softVegetationOff)
-						QualitySettings.softVegetation = true;
+					QualitySettings.softVegetation = true; // REVIEW
 					AddMessage("Framerate ok, increasing vegetation detail");
 					return;
 				}
-				if (nextTerrainChange == 1 && !splatmapsOff && terrain.basemapDistance < origSplatDist)
+				if (nextTerrainChange == 1 && terrain.basemapDistance < origSplatDist) // REVIEW
 				{
 					terrain.basemapDistance *= 2.0f;
 					AddMessage("Framerate ok, increasing terrain texture detail");
@@ -263,7 +191,7 @@ public partial class PerformanceTweak : MonoBehaviour
 					AddMessage("Framerate low, reducing vegetation detail");
 					return;
 				}
-				if (nextTerrainChange == 1 && !splatmapsOff && terrain.basemapDistance >= origSplatDist / 16.0)
+				if (nextTerrainChange == 1 && terrain.basemapDistance >= origSplatDist / 16.0) // REVIEW
 				{
 					terrain.basemapDistance *= 0.5f;
 					AddMessage("Framerate low, reducing terrain texture detail");
