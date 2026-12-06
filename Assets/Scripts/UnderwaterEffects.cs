@@ -1,19 +1,19 @@
 using UnityEngine;
-using System.Collections;
 using UnityStandardAssets.Water;
 using UnityEngine.Rendering.PostProcessing;
 
-[System.Serializable]
-public partial class UnderwaterEffects : MonoBehaviour
+public class UnderwaterEffects : MonoBehaviour // AI-REVIEW
 {
     public Water water;
     public float waterLevel;
     public AudioClip uAudio;
     public AudioClip aAudio;
-    public Color uColor;
-    public float uDensity;
-    public Color aColor;
-    public float aDensity;
+    // AI-REVIEW-BEGIN: constructor defaults moved to field initializers
+    public Color uColor = new Color(1, 1, 1, 1);
+    public float uDensity = 0.05f;
+    public Color aColor = new Color(1, 1, 1, 1);
+    public float aDensity = 0.008f;
+    // AI-REVIEW-END
     public Renderer waterSurface;
     public Renderer underwaterSurface;
     private bool below;
@@ -21,24 +21,29 @@ public partial class UnderwaterEffects : MonoBehaviour
     private PostProcessVolume _volume;
     private Bloom bloom;
     private DepthOfField dof;
+    private AudioSource _audioSource; // AI-REVIEW
 
     //private var glow : GlowEffectIsland;
     //private var blur : BlurEffectIsland;
-    public virtual void Awake()
+    public void Awake() // AI-REVIEW
     {
-        if(!water)
-	    {
-		    water = FindAnyObjectByType<Water>(); // AI-REVIEW
-		    if(water) waterLevel = water.transform.position.y;
-         
-	    }
+        // AI-REVIEW-BEGIN: guard missing Water / PostProcessVolume / AudioSource before using them
+        if (!water) { water = FindAnyObjectByType<Water>(); }
+        _volume = FindAnyObjectByType<PostProcessVolume>();
+        _audioSource = GetComponent<AudioSource>();
+        if (!water || !_volume || !_audioSource)
+        {
+            Debug.LogError("UnderwaterEffects: missing Water, PostProcessVolume or AudioSource", this);
+            enabled = false;
+            return;
+        }
         waterLevel = water.transform.position.y;
         aColor = RenderSettings.fogColor;
         aDensity = RenderSettings.fogDensity;
 
-        _volume = FindAnyObjectByType<PostProcessVolume>(); // AI-REVIEW
         _volume.profile.TryGetSettings(out bloom);
         _volume.profile.TryGetSettings(out dof);
+        // AI-REVIEW-END
 	    if( !bloom || !dof)
 	    {
 		    Debug.LogError("no right Glow/Blur assigned to camera!");
@@ -55,12 +60,12 @@ public partial class UnderwaterEffects : MonoBehaviour
         }
     }
 
-    public virtual void Update()
+    public void Update() // AI-REVIEW
     {
         if ((waterLevel < transform.position.y) && below)
         {
-            GetComponent<AudioSource>().clip = aAudio;
-            GetComponent<AudioSource>().Play();
+            _audioSource.clip = aAudio; // AI-REVIEW
+            _audioSource.Play(); // AI-REVIEW
             RenderSettings.fogDensity = aDensity;
             RenderSettings.fogColor = aColor;
             below = false;
@@ -71,8 +76,8 @@ public partial class UnderwaterEffects : MonoBehaviour
         }
         if ((waterLevel > transform.position.y) && !below)
         {
-            GetComponent<AudioSource>().clip = uAudio;
-            GetComponent<AudioSource>().Play();
+            _audioSource.clip = uAudio; // AI-REVIEW
+            _audioSource.Play(); // AI-REVIEW
             RenderSettings.fogDensity = uDensity;
             RenderSettings.fogColor = uColor;
             below = true;
@@ -81,14 +86,6 @@ public partial class UnderwaterEffects : MonoBehaviour
             waterSurface.enabled = false;
             underwaterSurface.enabled = true;
         }
-    }
-
-    public UnderwaterEffects()
-    {
-        uColor = new Color(1, 1, 1, 1);
-        uDensity = 0.05f;
-        aColor = new Color(1, 1, 1, 1);
-        aDensity = 0.008f;
     }
 
 }

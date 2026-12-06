@@ -1,9 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections;
 
-[System.Serializable]
-public partial class FPSCounter : MonoBehaviour
+public class FPSCounter : MonoBehaviour
 {
     // Attach this to a UI.Text to make a frames/second indicator.
     //
@@ -24,31 +22,41 @@ public partial class FPSCounter : MonoBehaviour
     private int gotIntervals;
     private Text myText;
 
-    public virtual void Start()
+    public void Awake()
     {
-        updateInterval = 1f;
-
-        timeleft = updateInterval;
-        lastSample = Time.realtimeSinceStartup;
         myText = GetComponent<Text>();
+        if (!myText)
+        {
+            Debug.LogError("FPSCounter needs a UI.Text on the same GameObject");
+            enabled = false;
+        }
     }
 
-    public virtual float GetFPS() { return fps; }
-
-    public virtual bool HasFPS() { return gotIntervals > 2; }
-
-    public virtual void Update()
+    public void Start()
     {
-        ++frames;
+        timeleft = updateInterval;
+        lastSample = Time.realtimeSinceStartup;
+    }
+
+    public float GetFPS() { return fps; }
+
+    public bool HasFPS() { return gotIntervals > 2; }
+
+    public void Update()
+    {
         float newSample = Time.realtimeSinceStartup;
         double deltaTime = newSample - lastSample;
         lastSample = newSample;
+        // skip the sample if the float clock did not advance (1 / 0 = infinity)
+        if (deltaTime <= 0) { return; }
+        ++frames;
+        
         timeleft = (float) (timeleft - deltaTime);
         accum = (float) (accum + (1f / deltaTime));
         // Interval ended - update UI.Text and start new interval
         if (timeleft <= 0f)
         {
-             // display two fractional digits (f2 format)
+             // whole number of frames per second (rounded down)
             fps = Mathf.FloorToInt(accum / frames);
             myText.text = fps.ToString();
             timeleft = updateInterval;
