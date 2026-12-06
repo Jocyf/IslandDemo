@@ -1,24 +1,23 @@
 using UnityEngine;
-using System.Collections;
 
-[System.Serializable]
-public partial class WaveAnimation : MonoBehaviour
+public class WaveAnimation : MonoBehaviour
 {
-    public GameObject[] siblings;
+    public GameObject[] siblings = new GameObject[0];
     public int index;
     public float offset;
-    public float slideMin;
-    public float slideMax;
-    public float slideSpeed;
-    public float slideSharpness;
-    public float scaleMin;
-    public float scaleMax;
-    public float scaleSpeed;
-    public float scaleSharpness;
+    public float slideMin = -0.3f;
+    public float slideMax = 0.4f;
+    public float slideSpeed = 0.3f;
+    public float slideSharpness = 1.2f;
+    public float scaleMin = 6f;
+    public float scaleMax = 3f;
+    public float scaleSpeed = 0.3f;
+    public float scaleSharpness = 0.75f;
     public float fadeSpeed;
-    public Vector3 baseScroll;
-    public float baseRotation;
-    public Vector3 baseScale;
+    public Vector3 baseScroll = new Vector3(-0.25f, 0, 0.05f);
+    public float baseRotation = 125f;
+    public Vector3 baseScale = new Vector3(10f, 10f, 10f);
+
     private Material theMaterial;
     private float slide;
     private float slideInertia;
@@ -27,15 +26,26 @@ public partial class WaveAnimation : MonoBehaviour
     private Vector3 basePos;
     private Vector3 texScale;
     private float lastSlide;
-    private float fade;
+    private float fade = 1f;
     private Color color;
     private Color fadeColor;
     public WaveAnimation original;
+
+    private Renderer _renderer;
+
     public virtual void Start()
     {
+        _renderer = GetComponent<Renderer>();
+        if(_renderer == null)
+        {
+            Debug.LogError("WaveAnimation needs a Renderer on " + name, this);
+            enabled = false;
+            return;
+        }
+
         CheckHWSupport();
-        object[] waves = new object[0];
-        waves = GetComponents(typeof(WaveAnimation));
+
+        WaveAnimation[] waves = GetComponents<WaveAnimation>();
         if ((waves.Length == 1) && (original == null))
         {
             original = this;
@@ -44,11 +54,11 @@ public partial class WaveAnimation : MonoBehaviour
         {
             AddCopy(s, original, false);
         }
-        if (waves.Length < GetComponent<Renderer>().materials.Length)
+        if (waves.Length < _renderer.materials.Length)
         {
             AddCopy(gameObject, original, true);
         }
-        theMaterial = GetComponent<Renderer>().materials[index];
+        theMaterial = _renderer.materials[index];
         color = theMaterial.GetColor("_Color");
         fadeColor = color;
         fadeColor.a = 0;
@@ -57,17 +67,16 @@ public partial class WaveAnimation : MonoBehaviour
 
     private void CheckHWSupport()
     {
-        bool supported = GetComponent<Renderer>().sharedMaterial.shader.isSupported;
+        bool supported = _renderer.sharedMaterial.shader.isSupported;
         foreach (GameObject s in siblings)
         {
             s.GetComponent<Renderer>().enabled = supported;
         }
-        GetComponent<Renderer>().enabled = supported;
+        _renderer.enabled = supported;
     }
 
     public virtual void Update()
     {
-        CheckHWSupport();
         slideInertia = Mathf.Lerp(slideInertia, Mathf.PingPong((Time.time * scaleSpeed) + offset, 1), slideSharpness * Time.deltaTime);
         slide = Mathf.Lerp(slide, slideInertia, slideSharpness * Time.deltaTime);
         theMaterial.SetTextureOffset("_MainTex", new Vector3(index * 0.35f, Mathf.Lerp(slideMin, slideMax, slide) * 2, 0));
@@ -96,7 +105,7 @@ public partial class WaveAnimation : MonoBehaviour
         {
             newWave.index = index;
         }
-        newWave.offset = original.offset + (2f / (float) GetComponent<Renderer>().materials.Length);
+        newWave.offset = original.offset + (2f / (float) _renderer.materials.Length);
         newWave.slideMin = original.slideMin;
         newWave.slideMax = original.slideMax;
         newWave.slideSpeed = original.slideSpeed + Random.Range(-original.slideSpeed / 5, original.slideSpeed / 5);
@@ -111,22 +120,6 @@ public partial class WaveAnimation : MonoBehaviour
         newWave.baseScroll = randy.normalized * original.baseScroll.magnitude;
         newWave.baseRotation = Random.Range(0, 360);
         newWave.baseScale = original.baseScale * Random.Range(0.8f, 1.2f);
-    }
-
-    public WaveAnimation()
-    {
-        siblings = new GameObject[0];
-        slideMin = -0.1f;
-        slideMax = 0.4f;
-        slideSpeed = 0.5f;
-        slideSharpness = 1f;
-        scaleMin = 1f;
-        scaleMax = 0.4f;
-        scaleSpeed = 0.5f;
-        scaleSharpness = 0.5f;
-        baseScroll = new Vector3(0.1f, 0, 0.3547f);
-        baseScale = new Vector3(10f, 10, 10f);
-        fade = 1f;
     }
 
 }
