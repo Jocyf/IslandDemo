@@ -1,15 +1,9 @@
 using UnityEngine;
 using System.Collections;
 
-public enum HeronStatus
-{
-    Idle = 0,
-    Walking = 1,
-    Running = 2
-}
+public enum HeronStatus { Idle = 0, Walking = 1, Running = 2 }
 
-[System.Serializable]
-public partial class Heron : MonoBehaviour
+public class Heron : MonoBehaviour
 {
     public float acceleration = 5f;
     public float turning = 3f;
@@ -50,19 +44,33 @@ public partial class Heron : MonoBehaviour
     private bool strechNeck;
     private bool fishing;
     private float lastSpeed;
+    private Coroutine mainLoop;
 
 
     public virtual void Start()
     {
         forward = transform.forward;
         GameObject obj = GameObject.FindWithTag("Player");
+        // disable Heron when no object is tagged Player
+        if (obj == null)
+        {
+            Debug.LogError("Heron needs an object tagged Player. Disabling component.", this);
+            enabled = false;
+            return;
+        }
+
         player = obj.transform;
         myT = transform;
         Terrain terr = Terrain.activeTerrain;
-        if (terr)
+        // disable Heron when there is no active terrain
+        if (terr == null)
         {
-            terrain = terr.terrainData;
+            Debug.LogError("Heron needs an active Terrain. Disabling component.", this);
+            enabled = false;
+            return;
         }
+        terrain = terr.terrainData;
+
         anim = GetComponentInChildren<Animation>();
         anim["Walk"].speed = walkSpeed;
         anim["Run"].speed = runSpeed;
@@ -74,7 +82,7 @@ public partial class Heron : MonoBehaviour
         rightAnkle = rightKnee.Find("ankle3");
         rightFoot = rightAnkle.Find("foot3");
         colliders = FindObjectsByType<HeronCollider>();
-        StartCoroutine(MainLoop());
+        mainLoop = StartCoroutine(MainLoop());
         StartCoroutine(MoveLoop());
         StartCoroutine(AwareLoop());
     }
@@ -83,9 +91,10 @@ public partial class Heron : MonoBehaviour
     {
         while (true)
         {
-            yield return StartCoroutine(SeekPlayer());
-            yield return StartCoroutine(Idle());
-            yield return StartCoroutine(Fish());
+            // run steps inline so stopping mainLoop stops them too
+            yield return SeekPlayer();
+            yield return Idle();
+            yield return Fish();
         }
     }
 
@@ -120,7 +129,7 @@ public partial class Heron : MonoBehaviour
     {
         strechNeck = false;
         float time = 0f;
-        while (time < seekPlayerTime)
+        while (time < maxIdleTime )
         {
             if (time > 0.6f)
             {
@@ -167,7 +176,7 @@ public partial class Heron : MonoBehaviour
 
     public virtual IEnumerator Fish()
     {
-        Vector3 direction = default(Vector3);
+        Vector3 direction = Vector3.zero;
         float height = terrain.GetInterpolatedHeight(myT.position.x / terrain.size.x, myT.position.z / terrain.size.z);
         status = HeronStatus.Walking;
         Vector3 randomDir = Random.onUnitSphere;
@@ -230,15 +239,17 @@ public partial class Heron : MonoBehaviour
         while (true)
         {
             float dist = (player.position - myT.position).magnitude;
-            if ((dist < scaredDistance) && (status != HeronStatus.Running))
+            // stop the real main loop, wait for Scared, then resume
+            if (dist < scaredDistance)
             {
-                StopCoroutine("Fish");
+                StopCoroutine(mainLoop);
                 maxHeight = 42;
-                StopCoroutine("Idle");
                 strechNeck = false;
-                StopCoroutine("SeekPlayer");
-                StartCoroutine(Scared());
+                fishing = false;
+                yield return Scared();
+                mainLoop = StartCoroutine(MainLoop());
             }
+
             yield return null;
         }
     }
@@ -319,10 +330,8 @@ public partial class Heron : MonoBehaviour
              //Debug.DrawRay(myT.position, awayFromCollision.normalized * 20, Color.yellow);
             return awayFromCollision.normalized;
         }
-        else
-        {
-        }
-         ///Debug.DrawRay(myT.position, Vector3.up * 5, Color.yellow);
+
+        //Debug.DrawRay(myT.position, Vector3.up * 5, Color.yellow);
         Vector3 right = Vector3.Cross(wantedDirection, Vector3.up);
         float currentLength = TestDirection(myT.position, wantedDirection);
         if (currentLength > hitTestDistanceMax)
@@ -478,70 +487,41 @@ public partial class Heron : MonoBehaviour
         if (leftHeight < rightHeight)
         {
 
-            {
-                float _3 = leftHeight;
-                Vector3 _4 = transform.position;
-                _4.y = _3;
-                transform.position = _4;
-            }
+            SetY(transform, leftHeight);
             leftFoot.rotation = Quaternion.LookRotation(leftFoot.forward, leftNormal);
             leftFoot.Rotate(Vector3.right * 15);
             float raise = (rightHeight - leftHeight) * 0.5f;
 
-            {
-                float _5 = rightKnee.position.y + raise;
-                Vector3 _6 = rightKnee.position;
-                _6.y = _5;
-                rightKnee.position = _6;
-            }
+            SetY(rightKnee, rightKnee.position.y + raise);
 
-            {
-                float _7 = rightAnkle.position.y + raise;
-                Vector3 _8 = rightAnkle.position;
-                _8.y = _7;
-                rightAnkle.position = _8;
-            }
+            SetY(rightAnkle, rightAnkle.position.y + raise);
             rightFoot.rotation = Quaternion.LookRotation(rightNormal, rightFoot.up);
             rightFoot.Rotate(-Vector3.right * 15);
         }
         else
         {
 
-            {
-                float _9 = rightHeight;
-                Vector3 _10 = transform.position;
-                _10.y = _9;
-                transform.position = _10;
-            }
+            SetY(transform, rightHeight);
             rightFoot.rotation = Quaternion.LookRotation(rightNormal, rightFoot.up);
             rightFoot.Rotate(-Vector3.right * 15);
             float raise = (leftHeight - rightHeight) * 0.5f;
 
-            {
-                float _11 = leftKnee.position.y + raise;
-                Vector3 _12 = leftKnee.position;
-                _12.y = _11;
-                leftKnee.position = _12;
-            }
+            SetY(leftKnee, leftKnee.position.y + raise);
 
-            {
-                float _13 = leftAnkle.position.y + raise;
-                Vector3 _14 = leftAnkle.position;
-                _14.y = _13;
-                leftAnkle.position = _14;
-            }
+            SetY(leftAnkle, leftAnkle.position.y + raise);
             leftFoot.rotation = Quaternion.LookRotation(leftFoot.forward, leftNormal);
             leftFoot.Rotate(Vector3.right * 15);
         }
 
-        {
-            float _15 = transform.position.y + 0.1f;
-            Vector3 _16 = transform.position;
-            _16.y = _15;
-            transform.position = _16;
-        }
+        SetY(transform, transform.position.y + 0.1f);
     }
 
-    
+    // helper replacing the repeated "copy position, set Y, assign back" blocks
+    private static void SetY(Transform t, float y)
+    {
+        Vector3 p = t.position;
+        p.y = y;
+        t.position = p;
+    }
 
 }
