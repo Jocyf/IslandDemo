@@ -8,13 +8,12 @@ public class FPSCounter : MonoBehaviour
     // It calculates frames/second over each updateInterval,
     // so the display does not keep changing wildly.
     //
-    // It is also fairly accurate at very low FPS counts (<10).
-    // We do this not by simply counting frames per interval, but
-    // by accumulating FPS for each frame. This way we end up with
-    // correct overall FPS even if the interval renders something like
-    // 5.5 frames.
+    // AI-REVIEW-BEGIN: frames divided by elapsed time; averaging per-frame FPS overestimated it when frame times vary
+    // The FPS is the number of frames divided by the real time they took,
+    // so long frames (stutters) weigh as much as they really cost.
     public float updateInterval = 1f;
-    private float accum; // FPS accumulated over the interval
+    private double elapsed; // Time accumulated over the interval
+    // AI-REVIEW-END
     private int frames; // Frames drawn over the interval
     private float timeleft; // Left time for current interval
     private float fps = 15; // Current FPS
@@ -52,15 +51,15 @@ public class FPSCounter : MonoBehaviour
         ++frames;
         
         timeleft = (float) (timeleft - deltaTime);
-        accum = (float) (accum + (1f / deltaTime));
+        elapsed += deltaTime;
         // Interval ended - update UI.Text and start new interval
         if (timeleft <= 0f)
         {
              // whole number of frames per second (rounded down)
-            fps = Mathf.FloorToInt(accum / frames);
+            fps = Mathf.FloorToInt((float)(frames / elapsed));
             myText.text = fps.ToString();
             timeleft = updateInterval;
-            accum = 0f;
+            elapsed = 0.0;
             frames = 0;
             ++gotIntervals;
         }

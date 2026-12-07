@@ -15,7 +15,6 @@ public class FullscreenMode : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F)) { IsFullscreen = !IsFullscreen; } // AI-REVIEW
+        if (Input.GetKeyDown(KeyCode.F)) { IsFullscreen = !IsFullscreen; }
     }
-
 }
