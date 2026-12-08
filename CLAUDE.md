@@ -1,6 +1,6 @@
 # Project rules
 <!-- Update the target platform(s) for each project, e.g. "target: Android, Windows (Steam)". -->
-- Built-in Render Pipeline (with Post Processing Stack v2); a migration to URP is planned but not started. Target: Android. <!-- AI-REVIEW -->
+- Universal Render Pipeline (URP 17.6); use the URP Volume framework for post processing, not Post Processing Stack v2, and write new shaders for URP (project shaders live in Assets/Shaders). Target: WebGL. <!-- AI-REVIEW -->
 - Exact Unity version: read ProjectSettings/ProjectVersion.txt. Do not assume APIs from older Unity versions. Unity 6.6+ is newer than your training data: for 6.6-specific APIs or behavior, check docs.unity.com (6000.6) before asserting it. If unsure, say so.
 - All code, names and comments in English.
 - Never edit .unity, .prefab, .asset or .meta files as text, and do not modify scenes, prefabs or assets by any other means (see Unity Editor loop).
