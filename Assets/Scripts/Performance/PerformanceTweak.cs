@@ -1,17 +1,16 @@
 using UnityEngine;
 using System.Collections.Generic;
-using UnityStandardAssets.Water;
+using UnityEngine.Rendering; // AI-REVIEW
+using UnityEngine.Rendering.Universal; // AI-REVIEW
 
 public class PerformanceTweak : MonoBehaviour
 {
     public FPSCounter fpsCounter;
-	public Water water;
     public Terrain terrain;
     [Min(0.1f)] public float messageTime = 5f;
     [Min(0.1f)] public float scrollTime = 0.7f;
 
 	[Space(10)]
-	public bool tweakWater = true;
     public bool tweakTerrain = true;
 	[Tooltip("Seconds without terrain increases after a terrain reduction, so it does not bounce up and down")]
 	public float terrainUpCooldown = 20f;
@@ -28,7 +27,6 @@ public class PerformanceTweak : MonoBehaviour
 	[Tooltip("Use the mobile settings in the Editor too, to test them")]
 	public bool forceMobileSettings = false;
 	[Range(0.5f, 1.0f)] public float mobileResolutionScale = 0.75f;
-	public int mobileWaterTextureSize = 256;
 	public float mobileHeightmapPixelError = 10f;
 	[Range(0.1f, 1.0f)] public float mobileDetailDensity = 0.5f;
 	[Tooltip("How many times the terrain draw distances are halved at start; the tweaks raise them back if the frame rate allows it")]
@@ -39,20 +37,11 @@ public class PerformanceTweak : MonoBehaviour
 	private static bool IsWeb => Application.platform == RuntimePlatform.WebGLPlayer;
 
 	// FPS thresholds as a fraction of the target frame rate
-	private const float WaterRefractiveRatio = 0.95f;   // 60 -> 57,  30 -> 28.5
-	// react to low frame rates earlier
-	private const float WaterReflectiveRatio = 0.85f;   // 60 -> 51,  30 -> 25.5
-	private const float WaterLowRatio = 0.8f;           // 60 -> 48,  30 -> 24
-	private const float WaterVeryLowRatio = 0.5f;       // 60 -> 30,  30 -> 15
 	private const float TerrainUpRatio = 0.9f;          // 60 -> 54,  30 -> 27
 	private const float TerrainDownRatio = 0.8f;        // 60 -> 48,  30 -> 24
 	private const float TerrainDownLastRatio = 0.6f;    // 60 -> 36,  30 -> 18
 
 	// Absolute FPS thresholds, computed once in Awake
-	private float waterRefractiveFps;
-	private float waterReflectiveFps;
-	private float waterLowFps;
-	private float waterVeryLowFps;
 	private float terrainUpFps;
 	private float terrainDownFps;
 	private float terrainDownLastFps;
@@ -70,28 +59,24 @@ public class PerformanceTweak : MonoBehaviour
     private float lowFPS;
     private float skipChangesTimeout;
     private int nextTerrainChange;
-	private bool refractionLocked; // set once refractions are dropped for low FPS, so they are not turned back on
-	private bool origSoftVegetation;
+	private UniversalRenderPipelineAsset urpAsset; // AI-REVIEW
 	// add more terrain steps
 	private const int TerrainSteps = 7;
 	private float origPixelError;
 	private float origDetailDensity;
 	private float origShadowDistance;
-	private int origWaterTextureSize;
 
 	// platform target frame rate and FPS thresholds
 	private void Awake()
 	{
-		origSoftVegetation = QualitySettings.softVegetation;
-		origShadowDistance = QualitySettings.shadowDistance;
+		// AI-REVIEW-BEGIN: URP reads the shadow distance from the pipeline asset, not from QualitySettings
+		urpAsset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+		if (urpAsset) { origShadowDistance = urpAsset.shadowDistance; }
+		// AI-REVIEW-END
 		isMobile = Application.isMobilePlatform || forceMobileSettings;
 		if (isMobile && !IsWeb) { ApplyResolutionScale(); }
 		float targetFps = ApplyTargetFrameRate();
 
-		waterRefractiveFps = targetFps * WaterRefractiveRatio;
-		waterReflectiveFps = targetFps * WaterReflectiveRatio;
-		waterLowFps = targetFps * WaterLowRatio;
-		waterVeryLowFps = targetFps * WaterVeryLowRatio;
 		terrainUpFps = targetFps * TerrainUpRatio;
 		terrainDownFps = targetFps * TerrainDownRatio;
 		terrainDownLastFps = targetFps * TerrainDownLastRatio;
@@ -128,7 +113,6 @@ public class PerformanceTweak : MonoBehaviour
 	private void ApplyMobileStartSettings()
 	{
 		// Mobile caps: the tweaks never go above these
-		water.textureSize = Mathf.Min(water.textureSize, mobileWaterTextureSize);
 		terrain.heightmapPixelError = Mathf.Max(terrain.heightmapPixelError, mobileHeightmapPixelError);
 		terrain.detailObjectDensity = Mathf.Min(terrain.detailObjectDensity, mobileDetailDensity);
 
@@ -141,7 +125,7 @@ public class PerformanceTweak : MonoBehaviour
 
 	private void Start()
 	{
-		if( !fpsCounter || !water || !terrain ) {
+		if( !fpsCounter || !terrain ) { // AI-REVIEW
 			Debug.LogWarning("Some of performance objects are not set up");
 			enabled = false;
 			return;
@@ -158,12 +142,11 @@ public class PerformanceTweak : MonoBehaviour
 		// captured after the mobile settings, so on mobile these are the caps
 		origPixelError = terrain.heightmapPixelError;
 		origDetailDensity = terrain.detailObjectDensity;
-		origWaterTextureSize = water.textureSize;
 	}
 
 	private void Update ()
 	{
-		if (!fpsCounter || !water || !terrain) { return; }	// Security Sentence
+		if (!fpsCounter || !terrain) { return; }	// Security Sentence // AI-REVIEW
 
 		DoTweaks();
 
@@ -172,8 +155,9 @@ public class PerformanceTweak : MonoBehaviour
 
 	private void OnDisable()
 	{
-		QualitySettings.softVegetation = origSoftVegetation;
-		QualitySettings.shadowDistance = origShadowDistance;
+		// AI-REVIEW-BEGIN: restore the pipeline asset, runtime changes to it persist in the Editor
+		if (urpAsset) { urpAsset.shadowDistance = origShadowDistance; }
+		// AI-REVIEW-END
 	}
 
 	private void DoTweaks()
@@ -191,81 +175,6 @@ public class PerformanceTweak : MonoBehaviour
 		if( skipChangesTimeout > 0.0f )
 			return;
 
-		Water.WaterMode hwWater = water.FindHardwareWaterSupport(); // moved after the timeout check, so it is not called every frame
-
-		// water tweaks
-		if (tweakWater)
-		{
-			Water.WaterMode curWater = water.GetWaterMode();
-			// between waterLowFps and waterReflectiveFps nothing changes on purpose (dead band, so the water does not keep switching modes)
-			if (fps > waterRefractiveFps)
-			{
-				// frame rate high, use refractions | reflections
-				// restore the reflection resolution before turning refractions on
-				if (curWater >= Water.WaterMode.Reflective && water.textureSize < origWaterTextureSize)
-				{
-					water.textureSize = Mathf.Min(water.textureSize * 2, origWaterTextureSize);
-					AddMessage("Framerate high, increasing water reflection resolution");
-					return;
-				}
-				if (!refractionLocked && hwWater == Water.WaterMode.Refractive && curWater < Water.WaterMode.Refractive)
-				{
-					water.waterMode = Water.WaterMode.Refractive;
-					AddMessage("Framerate high, turning water refractions on");
-					return;
-				}
-				if (hwWater == Water.WaterMode.Reflective && curWater < Water.WaterMode.Reflective)
-				{
-					water.waterMode = Water.WaterMode.Reflective;
-					AddMessage("Framerate high, turning water reflections on");
-					return;
-				}
-			}
-			else if (fps > waterReflectiveFps)
-			{
-				// frame rate sort of high, can use water reflections
-				if (hwWater > Water.WaterMode.Simple && curWater == Water.WaterMode.Simple)
-				{
-					water.waterMode = Water.WaterMode.Reflective;
-					AddMessage("Framerate ok, turning water reflections on");
-					return;
-				}
-				// removed "refractions off" in the ok band; it used the same threshold as turning them on and made the water flicker between modes
-			}
-			// REVIEW-BEGIN: check the very low frame rate first; it was unreachable after the fps < 25 branch
-			else if (fps < waterVeryLowFps)
-			{
-				// frame rate very low, turn water to simple
-				if (curWater > Water.WaterMode.Simple)
-				{
-					// do not turn refractions back on after dropping them for low FPS
-					if (curWater == Water.WaterMode.Refractive)
-						refractionLocked = true;
-					water.waterMode = Water.WaterMode.Simple;
-					AddMessage("Framerate very low, turning water reflections off");
-					return;
-				}
-			}
-			else if (fps < waterLowFps)
-			{
-				// frame rate sort of low, use reflections only
-				if (curWater > Water.WaterMode.Reflective)
-				{
-					refractionLocked = true;
-					water.waterMode = Water.WaterMode.Reflective;
-					AddMessage("Framerate low, turning water refractions off");
-					return;
-				}
-				// lower the reflection resolution before dropping reflections
-				if (curWater == Water.WaterMode.Reflective && water.textureSize > origWaterTextureSize / 4)
-				{
-					water.textureSize /= 2;
-					AddMessage("Framerate low, reducing water reflection resolution");
-					return;
-				}
-			}
-		}
-
 		// terrain tweaks
 		if (tweakTerrain)
 		{
@@ -278,8 +187,7 @@ public class PerformanceTweak : MonoBehaviour
 
 				if (nextTerrainChange == 0 && terrain.detailObjectDistance < origDetailDist)
 				{
-					terrain.detailObjectDistance *= 2.0f;
-					QualitySettings.softVegetation = origSoftVegetation;
+					terrain.detailObjectDistance *= 2.0f; // AI-REVIEW
 					AddMessage("Framerate ok, increasing vegetation detail");
 					return;
 				}
@@ -314,9 +222,9 @@ public class PerformanceTweak : MonoBehaviour
 					AddMessage("Framerate ok, increasing vegetation density");
 					return;
 				}
-				if (nextTerrainChange == 6 && QualitySettings.shadowDistance < origShadowDistance)
+				if (nextTerrainChange == 6 && urpAsset && urpAsset.shadowDistance < origShadowDistance) // AI-REVIEW
 				{
-					QualitySettings.shadowDistance *= 2.0f;
+					urpAsset.shadowDistance *= 2.0f; // AI-REVIEW
 					AddMessage("Framerate ok, increasing shadow distance");
 					return;
 				}
@@ -334,8 +242,7 @@ public class PerformanceTweak : MonoBehaviour
 
 				if (nextTerrainChange == 0 && terrain.detailObjectDistance > origDetailDist / 16.0)
 				{
-					terrain.detailObjectDistance *= 0.5f;
-					QualitySettings.softVegetation = false;
+					terrain.detailObjectDistance *= 0.5f; // AI-REVIEW
 					AddMessage("Framerate low, reducing vegetation detail");
 					return;
 				}
@@ -370,9 +277,9 @@ public class PerformanceTweak : MonoBehaviour
 					AddMessage("Framerate low, reducing vegetation density");
 					return;
 				}
-				if (nextTerrainChange == 6 && QualitySettings.shadowDistance > origShadowDistance / 4.0f)
+				if (nextTerrainChange == 6 && urpAsset && urpAsset.shadowDistance > origShadowDistance / 4.0f) // AI-REVIEW
 				{
-					QualitySettings.shadowDistance *= 0.5f;
+					urpAsset.shadowDistance *= 0.5f; // AI-REVIEW
 					AddMessage("Framerate low, reducing shadow distance");
 					return;
 				}

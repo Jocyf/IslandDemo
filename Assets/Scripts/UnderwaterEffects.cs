@@ -1,49 +1,49 @@
 using UnityEngine;
-using UnityStandardAssets.Water;
-using UnityEngine.Rendering.PostProcessing;
+// AI-REVIEW-BEGIN: URP volume framework replaces Post Processing Stack v2
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+// AI-REVIEW-END
 
-public class UnderwaterEffects : MonoBehaviour // AI-REVIEW
+public class UnderwaterEffects : MonoBehaviour
 {
-    public Water water;
     public float waterLevel;
     public AudioClip uAudio;
     public AudioClip aAudio;
-    // AI-REVIEW-BEGIN: constructor defaults moved to field initializers
+    // constructor defaults moved to field initializers
     public Color uColor = new Color(1, 1, 1, 1);
     public float uDensity = 0.05f;
     public Color aColor = new Color(1, 1, 1, 1);
     public float aDensity = 0.008f;
-    // AI-REVIEW-END
     public Renderer waterSurface;
     public Renderer underwaterSurface;
     private bool below;
 
-    private PostProcessVolume _volume;
+    private Volume _volume; // AI-REVIEW
     private Bloom bloom;
     private DepthOfField dof;
-    private AudioSource _audioSource; // AI-REVIEW
+    private AudioSource _audioSource;
 
     //private var glow : GlowEffectIsland;
     //private var blur : BlurEffectIsland;
-    public void Awake() // AI-REVIEW
+    public void Awake()
     {
-        // AI-REVIEW-BEGIN: guard missing Water / PostProcessVolume / AudioSource before using them
-        if (!water) { water = FindAnyObjectByType<Water>(); }
-        _volume = FindAnyObjectByType<PostProcessVolume>();
+        // guard missing Volume / AudioSource before using them  // AI-REVIEW
+        _volume = FindAnyObjectByType<Volume>(); // AI-REVIEW
         _audioSource = GetComponent<AudioSource>();
-        if (!water || !_volume || !_audioSource)
+        if (!_volume || !_audioSource) // AI-REVIEW
         {
-            Debug.LogError("UnderwaterEffects: missing Water, PostProcessVolume or AudioSource", this);
+            Debug.LogError("UnderwaterEffects: missing Volume or AudioSource", this); // AI-REVIEW
             enabled = false;
             return;
         }
-        waterLevel = water.transform.position.y;
         aColor = RenderSettings.fogColor;
         aDensity = RenderSettings.fogDensity;
 
-        _volume.profile.TryGetSettings(out bloom);
-        _volume.profile.TryGetSettings(out dof);
+        // AI-REVIEW-BEGIN: VolumeProfile API
+        _volume.profile.TryGet(out bloom);
+        _volume.profile.TryGet(out dof);
         // AI-REVIEW-END
+
 	    if( !bloom || !dof)
 	    {
 		    Debug.LogError("no right Glow/Blur assigned to camera!");
@@ -54,18 +54,21 @@ public class UnderwaterEffects : MonoBehaviour // AI-REVIEW
             Debug.LogError("assign water & underwater surfaces");
             enabled = false;
         }
+        // AI-REVIEW-BEGIN: the water height comes from the surface renderer, the old Water component is gone
+        if (waterSurface) { waterLevel = waterSurface.transform.position.y; }
+        // AI-REVIEW-END
         if (underwaterSurface != null)
         {
             underwaterSurface.enabled = false; // initially underwater is disabled
         }
     }
 
-    public void Update() // AI-REVIEW
+    public void Update()
     {
         if ((waterLevel < transform.position.y) && below)
         {
-            _audioSource.clip = aAudio; // AI-REVIEW
-            _audioSource.Play(); // AI-REVIEW
+            _audioSource.clip = aAudio;
+            _audioSource.Play();
             RenderSettings.fogDensity = aDensity;
             RenderSettings.fogColor = aColor;
             below = false;
@@ -76,8 +79,8 @@ public class UnderwaterEffects : MonoBehaviour // AI-REVIEW
         }
         if ((waterLevel > transform.position.y) && !below)
         {
-            _audioSource.clip = uAudio; // AI-REVIEW
-            _audioSource.Play(); // AI-REVIEW
+            _audioSource.clip = uAudio;
+            _audioSource.Play();
             RenderSettings.fogDensity = uDensity;
             RenderSettings.fogColor = uColor;
             below = true;
