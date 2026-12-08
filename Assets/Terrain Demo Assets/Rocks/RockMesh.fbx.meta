@@ -32,7 +32,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: RockMat
-    second: {fileID: 2100000, guid: 83e7f9c8e020cb54a9d5ce4843cb534e, type: 2}
+    second: {fileID: 2100000, guid: 11760c0e0ecd54d4d9470277dbf1860f, type: 2}
   materials:
     materialImportMode: 1
     materialName: 3
