@@ -29,12 +29,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: PalmBark
-    second: {fileID: 2100000, guid: 93a96b489e23e994f944fe09d1a99368, type: 2}
+    second: {fileID: 2100000, guid: bb16373866758c94a88d5bd71f83b21f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: PalmBranch
-    second: {fileID: 2100000, guid: d4a296b57d47b4e48b5a7c7541149d35, type: 2}
+    second: {fileID: 2100000, guid: de84c4273bb2b2b4ebd7a32a9d01667e, type: 2}
   materials:
     materialImportMode: 1
     materialName: 3
