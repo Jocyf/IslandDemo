@@ -4,7 +4,7 @@
 LightmapSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 13
-  m_BakeOnSceneLoad: 0
+  m_BakeOnSceneLoad: 1
   m_GISettings:
     serializedVersion: 2
     m_BounceScale: 1
@@ -18503,6 +18503,7 @@ GameObject:
   m_Component:
   - component: {fileID: 186152986}
   - component: {fileID: 186152985}
+  - component: {fileID: 186152987}
   m_Layer: 0
   m_Name: WindZone
   m_TagString: Untagged
@@ -18539,6 +18540,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &186152987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 186152984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc6095cc4ccd2da45b70931ef4449a26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WindZoneShaderLink
 --- !u!1 &194367282 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 100000, guid: e11f9af21b1e44603ac46e4ba63714a1, type: 3}

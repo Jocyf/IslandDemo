@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: 20b371ceef131d74d9d62df9ba615b39, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _WIND_ON
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -120,7 +121,7 @@ Material:
     - _Surface: 0
     - _UVSec: 0
     - _UseMeshNormals: 0
-    - _Wind: 0
+    - _Wind: 1
     - _WindSpeed: 1
     - _WindStrength: 0.15
     - _WorkflowMode: 1
