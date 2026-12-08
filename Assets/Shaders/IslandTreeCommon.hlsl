@@ -34,6 +34,11 @@ CBUFFER_START(UnityPerMaterial)
     float _WindFlutter;
 CBUFFER_END
 
+// AI-REVIEW-BEGIN: global wind set by WindZoneShaderLink
+float4 _IslandWindDirection;   // xyz = WindZone forward, w = 1 when a WindZone drives the wind.
+float4 _IslandWindParams;      // x = main, y = turbulence, z = pulse magnitude, w = pulse frequency.
+// AI-REVIEW-END
+
 // Set by URP for the shadow caster pass.
 float3 _LightDirection;
 float3 _LightPosition;
@@ -81,12 +86,25 @@ float3 ApplyTreeWind(float3 positionWS)
     float time = _Time.y * _WindSpeed;
 
     float sway = sin(time + phase) * 0.7 + sin(time * 2.31 + phase * 1.7) * 0.3;
-    float3 windDir = SafeNormalize(float3(_WindDirection.x, 0.0, _WindDirection.z));
-    positionWS += windDir * (sway * _WindStrength * height * height * 0.01);
+    // AI-REVIEW-BEGIN: the WindZone overrides the direction and scales the material strength and flutter
+    float3 direction = _WindDirection.xyz;
+    float strength = _WindStrength;
+    float flutterScale = 1.0;
+    if (_IslandWindDirection.w > 0.5)
+    {
+        float pulse = 1.0 + _IslandWindParams.z * sin(_Time.y * _IslandWindParams.w * TWO_PI);
+        float windMain = max(0.0, _IslandWindParams.x * pulse);
+        direction = _IslandWindDirection.xyz;
+        strength *= windMain;
+        flutterScale = _IslandWindParams.y * saturate(windMain);
+    }
+    float3 windDir = SafeNormalize(float3(direction.x, 0.0, direction.z));
+    positionWS += windDir * (sway * strength * height * height * 0.01);
+    // AI-REVIEW-END
 
     #if defined(TREE_LEAVES)
         float flutter = sin(time * 4.7 + dot(positionWS, float3(1.3, 0.9, 1.7)));
-        positionWS += float3(1.0, 0.5, 1.0) * (flutter * _WindFlutter * height * 0.01);
+        positionWS += float3(1.0, 0.5, 1.0) * (flutter * _WindFlutter * flutterScale * height * 0.01); // AI-REVIEW
     #endif
 #endif
     return positionWS;
